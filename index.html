@@ -179,6 +179,7 @@ details.whole .tx{margin-top:6px;color:#334}
 .peek{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#eef4ff;border:1px solid #c9dafc;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-weight:700}
 .who .tag{margin-left:4px}
 .rep{margin-top:6px;font-size:.82em;font-weight:800;color:#b7791f}
+.busy{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f3d19c;font-weight:800;color:#8a5a00}
 </style>
 </head>
 <body>
@@ -619,6 +620,7 @@ function adminRender(){
       <p class="hint" style="margin-top:0">学生が回答・閲覧するたびに自動で分類が進みます。カテゴリは回答数の節目（40名なら6・14・24・34件）で整理し直します。</p>
       <div class="row"><label class="row" style="gap:6px;font-weight:800"><input type="checkbox" id="auto" checked style="width:20px;height:20px"> この画面からも自動分類</label>
         <button class="btn sm" id="clsNew">未分類を分類</button><button class="btn sm ghost" id="clsFull">全員分で作り直す</button></div>
+      <div class="busy" id="busy" style="display:none"></div>
       <p class="meta" id="aiInfo"></p><div class="log" id="log">（ログ）</div></div>
   </div>
   <div class="row" style="margin:6px 0 10px"><button class="chip" id="proj">大きく表示（投影用）</button></div>
@@ -640,14 +642,26 @@ function adminUpdate(){
 function addLog(t){ const l=$('log'); if(!l) return; const time=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
   l.textContent = time+'　'+t+'\n'+(l.textContent==='（ログ）'?'':l.textContent); }
 async function adminClassify(mode, manual){
-  if (autoRunning){ if(manual) toast('分類処理中です。少しお待ちください'); return; }
+  if (autoRunning){
+    if (!manual) return;
+    toast('自動分類が終わりしだい開始します'); 
+    while (autoRunning) await new Promise(r=>setTimeout(r,1000));
+  }
   autoRunning=true;
-  if (manual) toast('AIが分類しています…（数十秒かかることがあります）');
+  // 分類中であることを画面に出し続ける（経過秒つき）
+  const t0 = Date.now(); let busyLbl = '';
+  const showBusy = ()=>{ const b=$('busy'); if(!b) return; b.style.display='block'; b.innerHTML=`<span class="spin"></span> ${esc(busyLbl)}　${Math.round((Date.now()-t0)/1000)}秒経過${mode==='full'?'（全員分の作り直しは2〜4分かかります。この画面を閉じずにお待ちください）':''}`; };
+  const tm = manual ? setInterval(showBusy, 1000) : null;
+  if (manual) addLog(mode==='full' ? '全員分の作り直しを開始しました' : '未分類の分類を開始しました');
   for (const q of QKEYS){
     if (mode==='auto' && !manual && !S.ov.stats[q].parts.some(p=>p.unclassified>0)) continue;
-    try{ const r = await call('adminClassify', S.pass, q, mode); r.log.forEach(addLog); S.ov=r.overview; adminUpdate(); adminLoadRes(); }
-    catch(e){ addLog('エラー：'+errMsg(e)); }
+    for (const p of Q[q].parts.filter(p=>p.ai!==false)){
+      busyLbl = 'AIが分類中：' + (p.short||p.label); if (manual) showBusy();
+      try{ const r = await call('adminClassify', S.pass, q, mode, p.key); r.log.forEach(addLog); S.ov=r.overview; adminUpdate(); adminLoadRes(); }
+      catch(e){ addLog('エラー（'+(p.short||p.label)+'）：'+errMsg(e)); }
+    }
   }
+  if (tm){ clearInterval(tm); const b=$('busy'); if(b) b.style.display='none'; addLog('完了しました（'+Math.round((Date.now()-t0)/1000)+'秒）'); }
   autoRunning=false;
 }
 function adminAuto(){ if (S.ov && $('auto') && $('auto').checked) adminClassify('auto',false); }
