@@ -180,6 +180,17 @@ details.whole .tx{margin-top:6px;color:#334}
 .who .tag{margin-left:4px}
 .rep{margin-top:6px;font-size:.82em;font-weight:800;color:#b7791f}
 .busy{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f3d19c;font-weight:800;color:#8a5a00}
+.rlist{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rrow.ans{display:grid;grid-template-columns:170px 1fr;gap:18px;padding:14px 18px;margin:0;border:0;border-left:0;border-radius:0;border-bottom:1px solid #edf0f5;box-shadow:none}
+.rrow.ans:last-child{border-bottom:0}
+.rrow.ans.me{background:#f4f8ff}
+.rmeta{font-size:.88em;line-height:1.5;color:#334}
+.rmeta b{display:block;font-size:1.05em;color:#111;word-break:break-all}
+.rmeta .len{color:var(--sub);font-size:.85em}
+.rtags{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}.rtags .tag{margin:0;font-size:.78em}
+.rtx{white-space:pre-wrap;line-height:1.75;font-size:15px;color:#1b2333}
+@media(max-width:700px){.rrow.ans{grid-template-columns:1fr;gap:6px}.rtags{display:inline-flex;margin:0 0 0 6px}}
+body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1fr}
 </style>
 </head>
 <body>
@@ -200,7 +211,7 @@ const STOP = new Set(['広域交流','オンライン','子ども','子供','地
 const LS = 'mict_';
 
 const S = { sid:'', name:'', fac:'', nick:'', phase:'', mine:{}, view:'main', step:'', editing:{},
-  resQ:'', res:null, resKey:'', part:'a', filter:'', search:'', sort:'rel', group:'card', catSig:{}, pass:'', ov:null };
+  resQ:'', res:null, resKey:'', part:'a', filter:'', search:'', sort:'rel', group:(window.innerWidth<700?'card':'read'), catSig:{}, pass:'', ov:null };
 
 // ---------- 共通 ----------
 const $ = id => document.getElementById(id);
@@ -253,7 +264,7 @@ function resultsShell(q, opts){
         <option value="rel">関連度順（代表的なものが上）</option><option value="new">新着順</option><option value="old">古い順</option>
         <option value="long">長い順</option><option value="short">短い順</option><option value="cat">カテゴリ順</option>
       </select>
-      <select id="group" title="表示のしかた"><option value="card">回答ごとに並べる</option><option value="cat">カテゴリごとに抜粋を並べる</option></select>
+      <select id="group" title="表示のしかた"><option value="read">全文を1列でザーッと読む</option><option value="card">カードで並べる</option><option value="cat">カテゴリごとに抜粋を並べる</option></select>
       ${opts.student&&S.mine[q]?'<button class="btn sm ghost" id="jumpMine">自分の回答へ</button>':''}
       <span class="cnt2" id="cnt"></span>
     </div>
@@ -346,6 +357,14 @@ function card(a, col){
     ${a.tags.length?tagsHtml(a.tags,col):'<span class="hint">（分類待ち）</span>'}<span class="len">${a.text.length}字</span></div>
     <div class="tx">${markedText(a.text, a.tags, col)}</div></div>`;
 }
+// 全文を1列で読む行（左に名前とタグ、右に全文）
+function readRow(a, col, focus){
+  const tags = focus ? a.tags.filter(t=>t.c===focus).concat(a.tags.filter(t=>t.c!==focus)) : a.tags;
+  return `<div class="rrow ans ${a.mine?'me':''}">
+    <div class="rmeta">${a.mine?'<span class="me-badge">あなた</span>':''}<b>${esc(a.nick)}</b><span class="len">${a.text.length}字</span>
+      <div class="rtags">${a.tags.length?tagsHtml(tags,col):'<span class="hint">分類待ち</span>'}</div></div>
+    <div class="rtx">${markedText(a.text, focus ? a.tags.filter(t=>t.c===focus) : a.tags, col)}</div></div>`;
+}
 // カテゴリに当たる語りの抜粋カード
 function exCard(a, t, col){
   const c = col[t.c]||OTHER_COLOR;
@@ -377,7 +396,12 @@ function drawList(opts){
   const exList = (items,c)=>{ const xs = items.flatMap(a=>exOf(a,c).map(t=>({a,t})));
     if (S.sort==='rel') xs.sort((p,q)=>((q.t.s||3)-(p.t.s||3))||(q.a.ts-p.a.ts));
     return xs.map(x=>exCard(x.a,x.t,col)).join(''); };
-  if (S.filter){
+  if (S.group==='read'){
+    // 全文を1列で：カテゴリを選んでいれば、その部分だけ色付けして全文を並べる
+    let xs = list;
+    if (S.filter && S.sort==='rel') xs = list.slice().sort((x,y)=>(Math.max(...exOf(y,S.filter).map(t=>t.s||3))-Math.max(...exOf(x,S.filter).map(t=>t.s||3)))||(y.ts-x.ts));
+    $('list').innerHTML = `<div class="rlist">${xs.map(a=>readRow(a,col,S.filter)).join('')}</div>`;
+  } else if (S.filter){
     // カテゴリを選んだとき：その要素に当たる語りの抜粋を並べる
     $('list').innerHTML = `<div class="grid">${exList(list,S.filter)}</div>`;
   } else if (S.group==='cat'){
