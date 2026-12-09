@@ -195,6 +195,7 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 .folded{max-height:13.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .foldbtn{margin-top:6px;border:0;background:#eef4ff;color:var(--blue);font-weight:800;border-radius:999px;padding:5px 14px;cursor:pointer;font-size:.88em}
 .foldbtn:hover{background:#dbe7ff}
+.longform textarea{min-height:420px!important}
 </style>
 </head>
 <body>
@@ -205,7 +206,7 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 <div class="toast" id="toast"></div>
 <script>
 const MODE = /[?&]admin=1/.test(location.search) ? 'admin' : 'student';
-const Q = {"r3": {"title": "第3回　ゲスト講義レポート（川本先生）", "long": true, "lead": "ゲスト講義を受けて考えたことを、レポートにまとめてください。", "parts": [{"key": "a", "label": "", "short": "レポート", "required": true, "text": "レポート本文（必須）", "help": "WordやGoogleドキュメントなどで書いたものを貼り付けてもかまいません。書いている途中の内容は、この端末に自動で一時保存されます。\n提出したレポートは、ニックネームとともにほかの受講者にも共有されます（氏名・学籍番号は表示されません）。"}]}};
+const Q = {"r3": {"title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "long": true, "lead": "ゲスト講義「DCCは、学校や教師の役割をどのように変容させうるか？」（広島大学・川本吉太郎先生）を踏まえて、次の2つの問いについてレポートを書いてください。", "parts": [{"key": "a", "label": "1", "short": "1. DCCは誰にとって必要か", "required": true, "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。\nWordやGoogleドキュメントなどで書いたものを貼り付けてもかまいません。書いている途中の内容は、この端末に自動で一時保存されます。\n提出したレポートは、ニックネームとともにほかの受講者にも共有されます（氏名・学籍番号は表示されません）。"}, {"key": "b", "label": "2", "short": "2. 学校や教師の役割の変容", "required": true, "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。"}]}};
 const APP_TITLE = 'みんなの意見AI';
 const API_URL = "https://script.google.com/macros/s/AKfycbzsJutOhCxwJOFcD5yx67WAsxqfrIF73DTg1N8Yax8dOs-OfSnI5SJ9uEpP_7G1U7hp/exec";
 const QKEYS = Object.keys(Q);
@@ -486,11 +487,11 @@ function renderLogin(change, after){
     <p class="hint">${QKEYS.some(q=>Q[q].long)?'レポートを書いて提出する → みんなのレポートとAIの分析を見る':'見学の視点を確認する → 振り返りを書く → みんなの意見とAIの分析を見る'}、と進みます。<br>
     あとで見直すときは、同じ<b>学籍番号と氏名</b>で入れば、自分の回答と結果をもう一度見られます。</p>
     <label class="f" for="fac">学部 <span style="color:var(--accent)">（必須）</span></label>
-    <input type="text" id="fac" maxlength="40" value="${esc(S.fac||'')}" placeholder="例：文学部">
+    <input type="text" id="fac" maxlength="40" value="${esc(S.fac||'')}" placeholder="例：教育学部">
     <label class="f" for="sid">学籍番号 <span style="color:var(--accent)">（必須）</span></label>
     <input type="text" id="sid" inputmode="latin" autocomplete="off" value="${esc(S.sid)}" placeholder="例：25A1234">
     <label class="f" for="nm">氏名 <span style="color:var(--accent)">（必須）</span></label>
-    <input type="text" id="nm" maxlength="40" autocomplete="name" value="${esc(S.name)}" placeholder="例：中央 花子">
+    <input type="text" id="nm" maxlength="40" autocomplete="name" value="${esc(S.name)}" placeholder="例：早稲田 花子">
     <p class="hint" style="margin:4px 0 0">学部・学籍番号・氏名は先生だけが見られます。ほかの学生には表示されません。</p>
     <label class="f" for="nick">表示されるニックネーム <span class="hint">（任意・20字まで）</span></label>
     <input type="text" id="nick" maxlength="20" value="${esc(S.nick)}" placeholder="空欄なら「匿名さん」と表示">
@@ -587,7 +588,7 @@ function renderIntro(q){
 
 function renderForm(q){
   const qq = Q[q], old = S.mine[q];
-  let h = `<div class="card" style="max-width:860px;margin:0 auto"><h2>${esc(qq.title)}</h2><p class="lead">${esc(qq.lead)}</p><form data-q="${q}" onsubmit="return false">`;
+  let h = `<div class="card ${qq.long?'longform':''}" style="max-width:860px;margin:0 auto"><h2>${esc(qq.title)}</h2><p class="lead">${esc(qq.lead)}</p><form data-q="${q}" onsubmit="return false">`;
   qq.parts.forEach(p=>{
     const draft = ls('draft_'+S.sid+'_'+q+p.key);
     const val = draft!=null ? draft : (old ? (old.parts.find(x=>x.key===p.key)||{}).text||'' : '');
