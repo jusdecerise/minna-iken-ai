@@ -199,6 +199,10 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 .rtx.exq2{border-left:4px solid var(--line);padding-left:12px;font-size:15.5px}
 .rmeta .rep{display:block;color:#b7791f;font-size:.85em;margin-top:2px}
 .grp .rlist{margin-top:6px}
+.whoami{max-width:860px;margin:0 auto 14px;display:flex;gap:14px;align-items:center;justify-content:space-between;background:#eef9f3;border:1.5px solid #9fd8bb;border-radius:12px;padding:12px 16px;font-size:.95em;line-height:1.6}
+.whoami b{font-size:1.1em}
+.whoami span{color:var(--sub);font-size:.92em}
+.whoami .btn{white-space:nowrap;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -211,7 +215,6 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 const MODE = /[?&]admin=1/.test(location.search) ? 'admin' : 'student';
 const Q = {"r3": {"title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "long": true, "lead": "ゲスト講義「DCCは、学校や教師の役割をどのように変容させうるか？」（広島大学・川本吉太郎先生）を踏まえて、次の2つの問いについてレポートを書いてください。", "parts": [{"key": "a", "label": "1", "short": "1. DCCは誰にとって必要か", "required": true, "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。\nWordやGoogleドキュメントなどで書いたものを貼り付けてもかまいません。書いている途中の内容は、この端末に自動で一時保存されます。\n提出したレポートは、ニックネームとともにほかの受講者にも共有されます（氏名・学籍番号は表示されません）。"}, {"key": "b", "label": "2", "short": "2. 学校や教師の役割の変容", "required": true, "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。"}, {"key": "c", "label": "3", "short": "3. 感想・質問", "required": false, "feat": false, "text": "今日の授業の感想や、登壇者への質問（任意）", "help": "今日の授業を受けて感じたことや、川本先生に聞いてみたいことを自由に書いてください。\nここに書いた感想や質問は、登壇者（川本先生）にお伝えします。ただし、すべての質問にお答えいただけるとは限りません。"}], "noPeek": true}};
 const APP_TITLE = 'みんなの意見AI';
-const LS_PREFIX = 'mrep_';
 const API_URL = "https://script.google.com/macros/s/AKfycbzsJutOhCxwJOFcD5yx67WAsxqfrIF73DTg1N8Yax8dOs-OfSnI5SJ9uEpP_7G1U7hp/exec";
 const QKEYS = Object.keys(Q);
 const NO_PEEK = QKEYS.some(q=>Q[q].noPeek);
@@ -583,7 +586,7 @@ function render(){
   const i = QKEYS.indexOf(q), next = QKEYS[i+1];
   const peekNote = S.guest ? `<div class="peek">いまは「見るだけ」です。自分も書きたくなったら、学部・学籍番号・氏名を入れて回答できます。<button class="btn sm" id="peekWrite">回答を書く</button></div>`
     : !S.mine[q] ? `<div class="peek">まだ回答していません。みんなの回答を読んでから書いてもOKです。<button class="btn sm" id="peekWrite">自分の回答を書く</button></div>` : '';
-  $('view').innerHTML = peekNote + resultsShell(q, opts) + (next && !S.mine[next] ? `<div class="center" style="margin-top:24px"><button class="btn" id="nextQ">${esc(Q[next].title)}へ進む →</button></div>` : '');
+  $('view').innerHTML = peekNote + whoBox('res') + resultsShell(q, opts) + (next && !S.mine[next] ? `<div class="center" style="margin-top:24px"><button class="btn" id="nextQ">${esc(Q[next].title)}へ進む →</button></div>` : '');
   if ($('peekWrite')) $('peekWrite').onclick=()=>{ S.step=q+'form'; render(); window.scrollTo(0,0); };
   if ($('nextQ')) $('nextQ').onclick=()=>{ S.step=next+'form'; render(); window.scrollTo(0,0); };
   bindShell($('view'), opts);
@@ -603,9 +606,16 @@ function renderIntro(q){
   $('peekI').onclick=()=>{ S.step=q+'res'; render(); window.scrollTo(0,0); };
 }
 
+// ログイン中の人と、記録される名前をはっきり見せる
+function whoBox(kind){
+  if (!S.sid || S.guest) return '';
+  const msg = kind==='form' ? 'このレポートは、この学籍番号・氏名で記録されます。' : 'あなたの回答は、この学籍番号・氏名で記録されています。';
+  return `<div class="whoami"><div><b>${esc(S.name)}</b> さん（学籍番号 ${esc(S.sid)}／ニックネーム「${esc(S.nick||'匿名さん')}」）としてログイン中です。<br><span>${msg}あなたではない場合や、ニックネームを変えたい場合は「入り直す」を押してください。</span></div>
+    <button class="btn sm ghost" type="button" onclick="renderLogin(true)">入り直す</button></div>`;
+}
 function renderForm(q){
   const qq = Q[q], old = S.mine[q];
-  let h = `<div class="card ${qq.long?'longform':''}" style="max-width:860px;margin:0 auto"><h2>${esc(qq.title)}</h2><p class="lead">${esc(qq.lead)}</p><form data-q="${q}" onsubmit="return false">`;
+  let h = whoBox('form') + `<div class="card ${qq.long?'longform':''}" style="max-width:860px;margin:0 auto"><h2>${esc(qq.title)}</h2><p class="lead">${esc(qq.lead)}</p><form data-q="${q}" onsubmit="return false">`;
   qq.parts.forEach(p=>{
     const draft = ls('draft_'+S.sid+'_'+q+p.key);
     const val = draft!=null ? draft : (old ? (old.parts.find(x=>x.key===p.key)||{}).text||'' : '');
