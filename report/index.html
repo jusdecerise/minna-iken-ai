@@ -232,6 +232,9 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 .sep{margin:0 6px;color:#c3cad8}
 .qbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:0 0 12px;font-size:.95em;line-height:1.7}
 .qbox p{margin:6px 0}
+.coop{display:flex;flex-direction:column;gap:8px;margin:4px 2px 10px}.coop label{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}.coop input{width:18px;height:18px}
+
+#coopEmail{width:100%;max-width:440px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;margin-top:4px}
 </style>
 </head>
 <body>
@@ -242,7 +245,7 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 <div class="toast" id="toast"></div>
 <script>
 const MODE = /[?&]admin=1/.test(location.search) ? 'admin' : 'student';
-const Q = {"r3": {"title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "long": true, "lead": "ゲスト講義「DCCは、学校や教師の役割をどのように変容させうるか？」（広島大学・川本吉太郎先生）を踏まえて、次の2つの問いについてレポートを書いてください。", "parts": [{"key": "a", "label": "1", "short": "1. DCCは誰にとって必要か", "required": true, "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。\nWordやGoogleドキュメントなどで書いたものを貼り付けてもかまいません。書いている途中の内容は、この端末に自動で一時保存されます。\n提出したレポートは、ニックネームとともにほかの受講者にも共有されます（氏名・学籍番号は表示されません）。"}, {"key": "b", "label": "2", "short": "2. 学校や教師の役割の変容", "required": true, "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。"}, {"key": "c", "label": "3", "short": "3. 感想・質問", "required": false, "feat": false, "text": "今日の授業の感想や、登壇者への質問（任意）", "help": "今日の授業を受けて感じたことや、川本先生に聞いてみたいことを自由に書いてください。\nここに書いた感想や質問は、登壇者（川本先生）にお伝えします。ただし、すべての質問にお答えいただけるとは限りません。"}], "noPeek": true, "deadline": "2026-12-15T23:59:59+09:00", "deadlineText": "12月15日（火）23:59"}};
+const Q = {"r3": {"title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "long": true, "lead": "ゲスト講義「DCCは、学校や教師の役割をどのように変容させうるか？」（広島大学・川本吉太郎先生）を踏まえて、次の2つの問いについてレポートを書いてください。", "parts": [{"key": "a", "label": "1", "short": "1. DCCは誰にとって必要か", "required": true, "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。\nWordやGoogleドキュメントなどで書いたものを貼り付けてもかまいません。書いている途中の内容は、この端末に自動で一時保存されます。\n提出したレポートは、ニックネームとともにほかの受講者にも共有されます（氏名・学籍番号は表示されません）。"}, {"key": "b", "label": "2", "short": "2. 学校や教師の役割の変容", "required": true, "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。"}, {"key": "c", "label": "3", "short": "3. 感想・質問", "required": false, "feat": false, "text": "今日の授業の感想や、登壇者への質問（任意）", "help": "今日の授業を受けて感じたことや、川本先生に聞いてみたいことを自由に書いてください。\nここに書いた感想や質問は、登壇者（川本先生）にお伝えします。ただし、すべての質問にお答えいただけるとは限りません。"}], "noPeek": true, "deadline": "2026-12-15T23:59:59+09:00", "deadlineText": "12月15日（火）23:59", "coop": {"label": "4", "text": "今後、東京都や関東圏でDCCの展開があった場合に、授業観察や有償サポーターとして、実際にサポートしてみたいですか。また、そのために川本先生へ連絡先を情報提供してもよいですか。（必須）", "help": "「はい」の場合は、連絡先のメールアドレス（大学のメールアドレスがおすすめです）を書いてください。この設問の回答とメールアドレスは、ほかの受講者には表示されず、川本先生への情報提供にのみ使います。成績には関係しません。", "yes": "はい（サポートしてみたい・連絡先を伝えてよい）", "no": "いいえ"}}};
 const APP_TITLE = 'みんなの意見AI';
 const SESSIONS = [{"q": "r2", "title": "第2回　広域交流型オンライン学習の授業見学・振り返り", "url": "https://jusdecerise.github.io/minna-iken-ai/", "parts": [{"key": "a", "label": "1", "text": "授業見学を通して気づいたこと・考えたこと（必須）"}, {"key": "b", "label": "2", "text": "授業に参加した子どもたちや先生方へのメッセージ（任意）"}, {"key": "c", "label": "3", "text": "広域交流型オンライン学習について質問したいこと（任意）"}]}, {"q": "r3", "title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "url": "https://jusdecerise.github.io/minna-iken-ai/report/", "parts": [{"key": "a", "label": "1", "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）"}, {"key": "b", "label": "2", "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）"}, {"key": "c", "label": "3", "text": "今日の授業の感想や、登壇者への質問（任意）"}]}];
 const API_URL = "https://script.google.com/macros/s/AKfycbzsJutOhCxwJOFcD5yx67WAsxqfrIF73DTg1N8Yax8dOs-OfSnI5SJ9uEpP_7G1U7hp/exec";
@@ -702,6 +705,16 @@ function renderForm(q){
       <textarea id="t_${p.key}" data-k="${p.key}" placeholder="${p.required===false?'（任意）':'ここに書いてください'}">${esc(val)}</textarea>
       <div class="cnt"><span id="c_${p.key}">${val.length}</span> 字</div>`;
   });
+  if (qq.coop){
+    const cv = ls('draft_'+S.sid+'_'+q+'coop') || (old && old.coop==='はい' ? 'yes' : old && old.coop==='いいえ' ? 'no' : '');
+    const ev = ls('draft_'+S.sid+'_'+q+'email') || (old && old.email) || '';
+    h += `<div class="formq"><span class="lb">${esc(qq.coop.label)}.</span>${esc(qq.coop.text)}</div>
+      <p class="hint" style="margin:4px 2px 8px">${esc(qq.coop.help)}</p>
+      <div class="coop"><label><input type="radio" name="coop" value="yes" ${cv==='yes'?'checked':''}> ${esc(qq.coop.yes)}</label>
+      <label><input type="radio" name="coop" value="no" ${cv==='no'?'checked':''}> ${esc(qq.coop.no)}</label></div>
+      <div id="emailRow" style="${cv==='yes'?'':'display:none'}"><label class="f" for="coopEmail">連絡先のメールアドレス</label>
+      <input type="email" id="coopEmail" value="${esc(ev)}" placeholder="例：xxxx@akane.waseda.jp" autocomplete="email"></div>`;
+  }
   h += `<p class="hint">送信すると、みんなの意見とAIによる分析が見られます。${past?'':'締切までは、送信後も修正できます。'}${qq.parts.some(p=>p.ai===false)?'<br>2のメッセージは、授業関係者に共有する場合があります。':''}</p>
     <div class="row" style="margin-top:10px"><button class="btn" id="send">${late?'遅延提出する':(old?'修正して送信':'送信してみんなの意見を見る')}</button>
     ${qq.noPeek?'':'<button class="btn ghost" id="peek" type="button">回答せずに、みんなの回答を見る</button>'}
@@ -709,6 +722,8 @@ function renderForm(q){
     ${old?'<button class="btn ghost" id="cancel" type="button">修正をやめる</button>':''}</div><div class="err" id="err"></div></form></div>`;
   $('view').innerHTML = h;
   document.querySelectorAll('textarea').forEach(t=>t.oninput=()=>{ $('c_'+t.dataset.k).textContent=t.value.length; ls('draft_'+S.sid+'_'+q+t.dataset.k, t.value); });
+  document.querySelectorAll('input[name=coop]').forEach(r=>r.onchange=()=>{ ls('draft_'+S.sid+'_'+q+'coop', r.value); $('emailRow').style.display = r.value==='yes'?'':'none'; });
+  if ($('coopEmail')) $('coopEmail').oninput=()=>ls('draft_'+S.sid+'_'+q+'email', $('coopEmail').value);
   if ($('peek')) $('peek').onclick=()=>{ S.editing[q]=false; S.step=q+'res'; render(); window.scrollTo(0,0); };
   if ($('backIntro')) $('backIntro').onclick=()=>{ S.step=q+'intro'; render(); window.scrollTo(0,0); };
   if ($('cancel')) $('cancel').onclick=()=>{ qq.parts.forEach(p=>ls('draft_'+S.sid+'_'+q+p.key,null)); S.editing[q]=false; S.step=q+'res'; render(); };
@@ -716,11 +731,17 @@ function renderForm(q){
     const v = {}; qq.parts.forEach(p=>v[p.key]=(($('t_'+p.key)||{}).value||''));
     const miss = qq.parts.filter(p=>p.required!==false && !v[p.key].trim());
     if (miss.length){ $('err').textContent='必須の欄（'+miss.map(p=>p.label).join('・')+'）に記入してください'; return; }
+    if (qq.coop){
+      const c = (document.querySelector('input[name=coop]:checked')||{}).value||'';
+      if (!c){ $('err').textContent=qq.coop.label+'の「はい」「いいえ」を選んでください'; return; }
+      v.coop = c; v.email = c==='yes' ? ($('coopEmail').value||'').trim() : '';
+      if (c==='yes' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)){ $('err').textContent=qq.coop.label+'で「はい」を選んだ場合は、連絡先のメールアドレスを書いてください'; return; }
+    }
     $('send').disabled=true; $('send').innerHTML='<span class="spin"></span> 送信中';
     try{
       const st = await call('submitAnswer', Object.assign({sid:S.sid, nick:S.nick, name:S.name, fac:S.fac, q, late}, v));
       S.mine = st.mine; S.phase = st.phase; S.editing[q]=false; S.step = q+'res';
-      qq.parts.forEach(p=>ls('draft_'+S.sid+'_'+q+p.key,null));
+      qq.parts.forEach(p=>ls('draft_'+S.sid+'_'+q+p.key,null)); ls('draft_'+S.sid+'_'+q+'coop',null); ls('draft_'+S.sid+'_'+q+'email',null);
       toast('送信しました。AIがあなたの回答を読んでいます…'); render(); window.scrollTo(0,0); kick(q);
     }catch(e){ $('err').textContent=errMsg(e); $('send').disabled=false; $('send').textContent='送信する'; }
   };
