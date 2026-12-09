@@ -211,13 +211,14 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 const MODE = /[?&]admin=1/.test(location.search) ? 'admin' : 'student';
 const Q = {"r3": {"title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "long": true, "lead": "ゲスト講義「DCCは、学校や教師の役割をどのように変容させうるか？」（広島大学・川本吉太郎先生）を踏まえて、次の2つの問いについてレポートを書いてください。", "parts": [{"key": "a", "label": "1", "short": "1. DCCは誰にとって必要か", "required": true, "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。\nWordやGoogleドキュメントなどで書いたものを貼り付けてもかまいません。書いている途中の内容は、この端末に自動で一時保存されます。\n提出したレポートは、ニックネームとともにほかの受講者にも共有されます（氏名・学籍番号は表示されません）。"}, {"key": "b", "label": "2", "short": "2. 学校や教師の役割の変容", "required": true, "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。"}, {"key": "c", "label": "3", "short": "3. 感想・質問", "required": false, "feat": false, "text": "今日の授業の感想や、登壇者への質問（任意）", "help": "今日の授業を受けて感じたことや、川本先生に聞いてみたいことを自由に書いてください。\nここに書いた感想や質問は、登壇者（川本先生）にお伝えします。ただし、すべての質問にお答えいただけるとは限りません。"}], "noPeek": true}};
 const APP_TITLE = 'みんなの意見AI';
+const LS_PREFIX = 'mrep_';
 const API_URL = "https://script.google.com/macros/s/AKfycbzsJutOhCxwJOFcD5yx67WAsxqfrIF73DTg1N8Yax8dOs-OfSnI5SJ9uEpP_7G1U7hp/exec";
 const QKEYS = Object.keys(Q);
 const NO_PEEK = QKEYS.some(q=>Q[q].noPeek);
 const CAT_COLORS = ['#1857e0','#0aa5e8','#0f9d76','#7b4de0','#e8780a','#d6336c','#4a6a8a','#2f7d32'];
 const OTHER_COLOR = '#8a96ab';
 const STOP = new Set(['広域交流','オンライン','子ども','子供','地域','学び','感じ','見学','交流','ICT','学習','思う','考える','高校','生徒','自分','場合','必要','可能','活用','普及','授業','先生','教師','学校','理由','ため','こと','もの','よう','動画','実践','印象','受験']);
-const LS = 'mict_';
+const LS = (typeof LS_PREFIX!=='undefined' && LS_PREFIX) || 'mict_';
 
 const S = { sid:'', name:'', fac:'', nick:'', phase:'', mine:{}, view:'main', step:'', editing:{},
   resQ:'', open:{}, openAll:true, res:null, resKey:'', part:'a', filter:'', search:'', sort:'rel', group:'read', catSig:{}, pass:'', ov:null };
