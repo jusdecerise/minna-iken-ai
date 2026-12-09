@@ -232,6 +232,9 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 .sep{margin:0 6px;color:#c3cad8}
 .qbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:0 0 12px;font-size:.95em;line-height:1.7}
 .qbox p{margin:6px 0}
+.coop{display:flex;flex-direction:column;gap:8px;margin:4px 2px 10px}.coop label{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}.coop input{width:18px;height:18px}
+
+#coopEmail{width:100%;max-width:440px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;margin-top:4px}
 </style>
 </head>
 <body>
@@ -702,13 +705,38 @@ function renderForm(q){
       <textarea id="t_${p.key}" data-k="${p.key}" placeholder="${p.required===false?'（任意）':'ここに書いてください'}">${esc(val)}</textarea>
       <div class="cnt"><span id="c_${p.key}">${val.length}</span> 字</div>`;
   });
+  if (qq.coop){
+    const cv = ls('draft_'+S.sid+'_'+q+'coop') || (old && old.coop==='はい' ? 'yes' : old && old.coop==='いいえ' ? 'no' : '');
+    const ev = ls('draft_'+S.sid+'_'+q+'email') || (old && old.email) || '';
+    h += `<div class="formq"><span class="lb">${esc(qq.coop.label)}.</span>${esc(qq.coop.text)}</div>
+      <p class="hint" style="margin:4px 2px 8px">${esc(qq.coop.help)}</p>
+      <div class="coop"><label><input type="radio" name="coop" value="yes" ${cv==='yes'?'checked':''}> ${esc(qq.coop.yes)}</label>
+      <label><input type="radio" name="coop" value="no" ${cv==='no'?'checked':''}> ${esc(qq.coop.no)}</label></div>
+      <div id="emailRow" style="${cv==='yes'?'':'display:none'}"><label class="f" for="coopEmail">連絡先のメールアドレス</label>
+      <input type="email" id="coopEmail" value="${esc(ev)}" placeholder="例：xxxx@akane.waseda.jp" autocomplete="email"></div>`;
+  }
   h += `<p class="hint">送信すると、みんなの意見とAIによる分析が見られます。${past?'':'締切までは、送信後も修正できます。'}${qq.parts.some(p=>p.ai===false)?'<br>2のメッセージは、授業関係者に共有する場合があります。':''}</p>
     <div class="row" style="margin-top:10px"><button class="btn" id="send">${late?'遅延提出する':(old?'修正して送信':'送信してみんなの意見を見る')}</button>
     ${qq.noPeek?'':'<button class="btn ghost" id="peek" type="button">回答せずに、みんなの回答を見る</button>'}
     ${qq.intro?'<button class="btn ghost" id="backIntro" type="button">見学の視点にもどる</button>':''}
-    ${old?'<button class="btn ghost" id="cancel" type="button">修正をやめる</button>':''}</div><div class="err" id="err"></div></form></div>`;
+    ${old?'<button class="btn ghost" id="cancel" type="button">修正をやめる</button>':''}</div><div class="err" id="err"></div><p class="hint" id="draftStat" style="margin-top:6px"></p></form></div>`;
   $('view').innerHTML = h;
-  document.querySelectorAll('textarea').forEach(t=>t.oninput=()=>{ $('c_'+t.dataset.k).textContent=t.value.length; ls('draft_'+S.sid+'_'+q+t.dataset.k, t.value); });
+  // 書いている途中の内容を、少し時間をおいてサーバーにも下書き保存する
+  let dTimer=null, dLast='';
+  const draftNow=()=>{ clearTimeout(dTimer); dTimer=null;
+    const v={}; qq.parts.forEach(p=>{ const el=$('t_'+p.key); v[p.key]=el?el.value:''; });
+    const sig=JSON.stringify(v); if (sig===dLast || !sig.replace(/[{}":,abc]/g,'').trim()) return; dLast=sig;
+    call('saveDraft', Object.assign({sid:S.sid, nick:S.nick, name:S.name, fac:S.fac, q}, v))
+      .then(r=>{ if (r && r.saved && $('draftStat')) $('draftStat').textContent='下書きを自動保存しました（'+r.ts+'）'; }).catch(()=>{ dLast=''; });
+  };
+  const draftSoon=()=>{ clearTimeout(dTimer); dTimer=setTimeout(draftNow, 20000); };
+  if (!(S.guest||MODE==='admin')){
+    window.__draftNow = draftNow;
+    if (!window.__draftHook){ window.__draftHook=true; document.addEventListener('visibilitychange',()=>{ if (document.visibilityState==='hidden' && window.__draftNow) window.__draftNow(); }); }
+  }
+  document.querySelectorAll('textarea').forEach(t=>t.oninput=()=>{ $('c_'+t.dataset.k).textContent=t.value.length; ls('draft_'+S.sid+'_'+q+t.dataset.k, t.value); if(!(S.guest||MODE==='admin')) draftSoon(); });
+  document.querySelectorAll('input[name=coop]').forEach(r=>r.onchange=()=>{ ls('draft_'+S.sid+'_'+q+'coop', r.value); $('emailRow').style.display = r.value==='yes'?'':'none'; });
+  if ($('coopEmail')) $('coopEmail').oninput=()=>ls('draft_'+S.sid+'_'+q+'email', $('coopEmail').value);
   if ($('peek')) $('peek').onclick=()=>{ S.editing[q]=false; S.step=q+'res'; render(); window.scrollTo(0,0); };
   if ($('backIntro')) $('backIntro').onclick=()=>{ S.step=q+'intro'; render(); window.scrollTo(0,0); };
   if ($('cancel')) $('cancel').onclick=()=>{ qq.parts.forEach(p=>ls('draft_'+S.sid+'_'+q+p.key,null)); S.editing[q]=false; S.step=q+'res'; render(); };
@@ -716,11 +744,17 @@ function renderForm(q){
     const v = {}; qq.parts.forEach(p=>v[p.key]=(($('t_'+p.key)||{}).value||''));
     const miss = qq.parts.filter(p=>p.required!==false && !v[p.key].trim());
     if (miss.length){ $('err').textContent='必須の欄（'+miss.map(p=>p.label).join('・')+'）に記入してください'; return; }
+    if (qq.coop){
+      const c = (document.querySelector('input[name=coop]:checked')||{}).value||'';
+      if (!c){ $('err').textContent=qq.coop.label+'の「はい」「いいえ」を選んでください'; return; }
+      v.coop = c; v.email = c==='yes' ? ($('coopEmail').value||'').trim() : '';
+      if (c==='yes' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)){ $('err').textContent=qq.coop.label+'で「はい」を選んだ場合は、連絡先のメールアドレスを書いてください'; return; }
+    }
     $('send').disabled=true; $('send').innerHTML='<span class="spin"></span> 送信中';
     try{
       const st = await call('submitAnswer', Object.assign({sid:S.sid, nick:S.nick, name:S.name, fac:S.fac, q, late}, v));
       S.mine = st.mine; S.phase = st.phase; S.editing[q]=false; S.step = q+'res';
-      qq.parts.forEach(p=>ls('draft_'+S.sid+'_'+q+p.key,null));
+      qq.parts.forEach(p=>ls('draft_'+S.sid+'_'+q+p.key,null)); ls('draft_'+S.sid+'_'+q+'coop',null); ls('draft_'+S.sid+'_'+q+'email',null);
       toast('送信しました。AIがあなたの回答を読んでいます…'); render(); window.scrollTo(0,0); kick(q);
     }catch(e){ $('err').textContent=errMsg(e); $('send').disabled=false; $('send').textContent='送信する'; }
   };
