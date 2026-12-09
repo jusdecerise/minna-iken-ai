@@ -205,6 +205,7 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 .whoami .btn{white-space:nowrap;flex-shrink:0}
 .teacherlink{margin:22px 0 0;text-align:right;font-size:.9em}.teacherlink a{color:var(--sub);font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px}.teacherlink a:hover{background:#eef4ff;color:var(--blue)}
 .tchip{text-decoration:none;color:var(--sub)!important;font-size:.85em}
+.loginhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.loginhead h2{margin:0}.teacherbtn{flex-shrink:0;font-size:.88em;font-weight:800;color:var(--blue);text-decoration:none;border:1.5px solid var(--blue);border-radius:999px;padding:6px 14px;background:#fff}.teacherbtn:hover{background:#eef4ff}
 </style>
 </head>
 <body>
@@ -506,7 +507,7 @@ function renderHeaderRight(){
 function renderLogin(change, after){
   S.view='login'; S.after = after || S.after || ''; renderHeaderRight(); renderFlow();
   $('view').innerHTML = `<div class="card" style="max-width:560px;margin:0 auto">
-    <h2>はじめに</h2>
+    <div class="loginhead"><h2>はじめに</h2><a class="teacherbtn" href="${location.pathname}?admin=1">先生用画面へ →</a></div>
     <p class="hint">${QKEYS.some(q=>Q[q].long)?'レポートを書いて提出する → みんなのレポートとAIの分析を見る':'見学の視点を確認する → 振り返りを書く → みんなの意見とAIの分析を見る'}、と進みます。<br>
     あとで見直すときは、同じ<b>学籍番号と氏名</b>で入れば、自分の回答と結果をもう一度見られます。</p>
     <label class="f" for="fac">学部 <span style="color:var(--accent)">（必須）</span></label>
@@ -524,7 +525,7 @@ function renderLogin(change, after){
     <div class="err" id="err"></div>
     ${(change||NO_PEEK)?'':`<div class="guestbox"><p>まず、ほかの人の回答を読んでみたい人は</p>
       <button class="btn ghost" id="guest">名前を入れずに、みんなの回答だけ見る →</button>
-      <p class="hint" style="margin:6px 0 0">見るだけのときは、ニックネームと回答だけが表示されます。書きたくなったら、いつでも右上の「回答を書く」からこの画面にもどれます。</p></div>`}<p class="teacherlink"><a href="${location.pathname}?admin=1">先生用画面へ →</a></p></div>`;
+      <p class="hint" style="margin:6px 0 0">見るだけのときは、ニックネームと回答だけが表示されます。書きたくなったら、いつでも右上の「回答を書く」からこの画面にもどれます。</p></div>`}</div>`;
   $('go').onclick = async ()=>{
     const sid = $('sid').value.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\s+/g,'').toUpperCase();
     const fac = $('fac').value.trim().slice(0,40), nm = $('nm').value.trim().slice(0,40);
