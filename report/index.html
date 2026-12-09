@@ -206,6 +206,9 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 .teacherlink{margin:22px 0 0;text-align:right;font-size:.9em}.teacherlink a{color:var(--sub);font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px}.teacherlink a:hover{background:#eef4ff;color:var(--blue)}
 .tchip{text-decoration:none;color:var(--sub)!important;font-size:.85em}
 .loginhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.loginhead h2{margin:0}.teacherbtn{flex-shrink:0;font-size:.88em;font-weight:800;color:var(--blue);text-decoration:none;border:1.5px solid var(--blue);border-radius:999px;padding:6px 14px;background:#fff}.teacherbtn:hover{background:#eef4ff}
+.sesshead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sesshead h2{margin:0;flex:1 1 300px}
+.sesshead .btn{text-decoration:none}
+.mydet{margin-top:10px}.mydet summary{cursor:pointer;font-weight:800;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -218,6 +221,7 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 const MODE = /[?&]admin=1/.test(location.search) ? 'admin' : 'student';
 const Q = {"r3": {"title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "long": true, "lead": "ゲスト講義「DCCは、学校や教師の役割をどのように変容させうるか？」（広島大学・川本吉太郎先生）を踏まえて、次の2つの問いについてレポートを書いてください。", "parts": [{"key": "a", "label": "1", "short": "1. DCCは誰にとって必要か", "required": true, "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。\nWordやGoogleドキュメントなどで書いたものを貼り付けてもかまいません。書いている途中の内容は、この端末に自動で一時保存されます。\n提出したレポートは、ニックネームとともにほかの受講者にも共有されます（氏名・学籍番号は表示されません）。"}, {"key": "b", "label": "2", "short": "2. 学校や教師の役割の変容", "required": true, "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。"}, {"key": "c", "label": "3", "short": "3. 感想・質問", "required": false, "feat": false, "text": "今日の授業の感想や、登壇者への質問（任意）", "help": "今日の授業を受けて感じたことや、川本先生に聞いてみたいことを自由に書いてください。\nここに書いた感想や質問は、登壇者（川本先生）にお伝えします。ただし、すべての質問にお答えいただけるとは限りません。"}], "noPeek": true}};
 const APP_TITLE = 'みんなの意見AI';
+const SESSIONS = [{"q": "r2", "title": "第2回　広域交流型オンライン学習の授業見学・振り返り", "url": "https://jusdecerise.github.io/minna-iken-ai/", "parts": [{"key": "a", "label": "1", "text": "授業見学を通して気づいたこと・考えたこと（必須）"}, {"key": "b", "label": "2", "text": "授業に参加した子どもたちや先生方へのメッセージ（任意）"}, {"key": "c", "label": "3", "text": "広域交流型オンライン学習について質問したいこと（任意）"}]}, {"q": "r3", "title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "url": "https://jusdecerise.github.io/minna-iken-ai/report/", "parts": [{"key": "a", "label": "1", "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）"}, {"key": "b", "label": "2", "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）"}, {"key": "c", "label": "3", "text": "今日の授業の感想や、登壇者への質問（任意）"}]}];
 const API_URL = "https://script.google.com/macros/s/AKfycbzsJutOhCxwJOFcD5yx67WAsxqfrIF73DTg1N8Yax8dOs-OfSnI5SJ9uEpP_7G1U7hp/exec";
 const QKEYS = Object.keys(Q);
 const NO_PEEK = QKEYS.some(q=>Q[q].noPeek);
@@ -668,17 +672,23 @@ async function loadResults(q, show){
 }
 
 function renderMyPage(){
-  let h = `<div class="card"><h2>マイページ</h2><p class="hint">あなたの回答と、AIが読み取った「あなたの回答の特徴」です。</p>
+  // これまでの回の一覧（自分の回答と、その回のページへのリンク）
+  const list = (typeof SESSIONS!=='undefined' && SESSIONS.length) ? SESSIONS
+    : QKEYS.map(q=>({q, title:Q[q].title, url:location.pathname, parts:Q[q].parts}));
+  let h = `<div class="card"><h2>マイページ</h2><p class="hint">これまでの回の、あなたの回答と「あなたの回答の特徴」の一覧です。各回のページから、みんなの回答も見られます。</p>
     <p class="meta">学部：${esc(S.fac)}　／　学籍番号：${esc(S.sid)}　／　氏名：${esc(S.name)}　／　ニックネーム：${esc(S.nick||'匿名さん')}</p></div>`;
-  QKEYS.forEach(q=>{
-    const qq=Q[q], m=S.mine[q];
-    h += `<div class="card"><h2>${esc(qq.title)}</h2>`;
-    if (!m){ h += `<p class="hint">まだ回答していません。</p></div>`; return; }
-    qq.parts.forEach(p=>{ const x=m.parts.find(y=>y.key===p.key)||{};
+  list.forEach(se=>{
+    const m=S.mine[se.q], here = !!Q[se.q];
+    h += `<div class="card sess"><div class="sesshead"><h2>${esc(se.title)}</h2>
+      ${m?'<span class="tag" style="background:#0f9d76">提出済み</span>':'<span class="tag" style="background:#8a96ab">未回答</span>'}
+      ${here?'<span class="hint">（いま開いている回）</span>':`<a class="btn sm" href="${esc(se.url)}">この回のページへ →</a>`}</div>`;
+    if (!m){ h += `<p class="hint">この回はまだ回答していません。</p></div>`; return; }
+    h += `<details class="mydet" ${here?'open':''}><summary>自分の回答と「あなたの回答の特徴」を見る</summary>`;
+    se.parts.forEach(p=>{ const x=m.parts.find(y=>y.key===p.key)||{}; if(!x.text) return;
       h += `<div class="formq">${p.label?`<span class="lb">${esc(p.label)}</span>`:''}${esc(p.text)}</div><div class="mine">${esc(x.text)}</div>
         ${(x.tags||[]).length?`<p style="margin:6px 0">AIのタグ：${uniqCats(x.tags).map(c=>`<span class="tag" style="background:var(--blue)">${esc(c)}</span>`).join(' ')}</p>`:''}
-        <div class="feat"><h4>あなたの回答の特徴</h4>${x.feat?esc(x.feat):'<span class="hint">まだ分析されていません。</span>'}</div>`; });
-    h += `<p class="meta">最終送信 ${esc(m.ts)}（送信回数 ${m.cnt}回）</p></div>`;
+        ${x.feat?`<div class="feat"><h4>あなたの回答の特徴</h4>${esc(x.feat)}</div>`:''}`; });
+    h += `</details><p class="meta">最終送信 ${esc(m.ts)}（送信回数 ${m.cnt}回）</p></div>`;
   });
   h += `<button class="btn ghost" id="backMain">もどる</button>`;
   $('view').innerHTML = h;
