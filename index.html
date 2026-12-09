@@ -209,6 +209,29 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 .sesshead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sesshead h2{margin:0;flex:1 1 300px}
 .sesshead .btn{text-decoration:none}
 .mydet{margin-top:10px}.mydet summary{cursor:pointer;font-weight:800;color:var(--blue)}
+.dlbox{margin:6px 0 12px;padding:10px 14px;border-radius:10px;background:#eef4ff;border:1px solid #c9dafc;font-size:.95em;line-height:1.7}
+.dlbox.late{background:#fff1f1;border-color:#f3b4b4;color:#8a1c1c}
+.peek.late{background:#fff1f1;border-color:#f3b4b4}
+/* ===== すっきり版 ===== */
+.acct{position:relative}
+.acctbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.92em;cursor:pointer;color:#1b2333}
+.acctbtn:hover{background:#f3f6fc}.acctbtn .caret{color:var(--sub);font-size:.8em}
+.acctmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:270px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(20,33,61,.14);padding:8px;z-index:50}
+.acctinfo{padding:8px 10px 10px;border-bottom:1px solid #edf0f5;margin-bottom:6px;font-size:.88em;line-height:1.7;color:var(--sub)}
+.acctinfo b{color:#1b2333;font-size:1.1em}
+.mi{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:9px;font-size:.92em;font-weight:600;color:#1b2333;cursor:pointer;text-decoration:none;font-family:inherit}
+.mi:hover{background:#f3f6fc}
+.whoami{max-width:860px;margin:0 auto 10px;display:block;background:transparent;border:0;padding:0 4px;font-size:.88em;color:var(--sub)}
+.whoami b{font-size:1em;color:#1b2333}
+.whoami a{margin-left:8px;color:var(--blue);font-weight:700;text-decoration:none}
+.qline2{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 0 10px}
+.qline2 h2{margin:0;font-size:1.3em}
+.qlinks{font-size:.9em;color:var(--sub)}
+.lnk{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;padding:0;font-size:1em;font-family:inherit}
+.lnk:hover{text-decoration:underline}.lnk.strong{color:#d6336c}
+.sep{margin:0 6px;color:#c3cad8}
+.qbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:0 0 12px;font-size:.95em;line-height:1.7}
+.qbox p{margin:6px 0}
 </style>
 </head>
 <body>
@@ -225,6 +248,7 @@ const SESSIONS = [{"q": "r2", "title": "第2回　広域交流型オンライン
 const API_URL = "https://script.google.com/macros/s/AKfycbzsJutOhCxwJOFcD5yx67WAsxqfrIF73DTg1N8Yax8dOs-OfSnI5SJ9uEpP_7G1U7hp/exec";
 const QKEYS = Object.keys(Q);
 const NO_PEEK = QKEYS.some(q=>Q[q].noPeek);
+const pastDL = q => !!(Q[q] && Q[q].deadline && Date.now() > Date.parse(Q[q].deadline));
 const CAT_COLORS = ['#1857e0','#0aa5e8','#0f9d76','#7b4de0','#e8780a','#d6336c','#4a6a8a','#2f7d32'];
 const OTHER_COLOR = '#8a96ab';
 const STOP = new Set(['広域交流','オンライン','子ども','子供','地域','学び','感じ','見学','交流','ICT','学習','思う','考える','高校','生徒','自分','場合','必要','可能','活用','普及','授業','先生','教師','学校','理由','ため','こと','もの','よう','動画','実践','印象','受験']);
@@ -255,7 +279,7 @@ function reachable(st){
   const q = st.slice(0,2), i = QKEYS.indexOf(q);
   const prevDone = i===0 || !!S.mine[QKEYS[i-1]];
   if (S.guest) return st.endsWith('res') && !Q[q].noPeek;
-  if (st.endsWith('res') && Q[q].noPeek) return !!S.mine[q];  // 提出するまで結果は見られない
+  if (st.endsWith('res') && Q[q].noPeek) return !!S.mine[q] || pastDL(q);  // 提出するまで（締切までは）結果は見られない
   return prevDone;
 }
 function renderFlow(){
@@ -273,10 +297,10 @@ function curPart(){ if(!S.res) return null; return S.res.parts.find(p=>p.key===S
 
 function resultsShell(q, opts){
   const qq = Q[q];
-  let h = `<div class="qline"><h2>${esc(qq.title)}　みんなの意見</h2>
-    <details class="q"><summary>問いを見る</summary><p>${esc(qq.lead)}</p>${qq.parts.map(p=>`<p><b>${esc(p.label)}</b> ${esc(p.text)}</p>`).join('')}</details>`;
-  if (opts.student) h += S.mine[q] ? `<button class="btn sm ghost" id="editMine">自分の回答を修正</button>` : `<button class="btn sm" id="writeMine">自分の回答を書く</button>`;
-  h += `</div>`;
+  let links = [`<button class="lnk" id="showQ">問いを見る</button>`];
+  if (opts.student) links.push(S.mine[q] ? (pastDL(q) ? '' : `<button class="lnk" id="editMine">自分の回答を修正</button>`) : `<button class="lnk strong" id="writeMine">${pastDL(q)?'遅延提出する':'自分の回答を書く'}</button>`);
+  let h = `<div class="qline2"><h2>${esc(qq.title)}</h2><div class="qlinks">${links.filter(Boolean).join('<span class="sep">・</span>')}</div></div>
+    <div class="qbox" id="qbox" hidden><p>${esc(qq.lead)}</p>${qq.parts.map(p=>`<p><b>${esc(p.label)}.</b> ${esc(p.text)}</p>`).join('')}</div>`;
   if (qq.parts.length>1) h += `<div class="seg" id="seg">${qq.parts.map(p=>`<button data-part="${p.key}" class="${p.key===S.part?'on':''}">${esc(p.short||p.label)}</button>`).join('')}</div>`;
   h += `<div class="dash" id="dash"><div class="panel"><p class="hint">読み込み中…</p></div><div class="panel"></div></div>
     <div class="kw" id="kw"></div>
@@ -284,11 +308,9 @@ function resultsShell(q, opts){
       <input type="search" id="q" placeholder="ことばで検索（例：つながり、発表、地域、意見交換）" value="${esc(S.search)}">
       <select id="sort" title="並べ替え">
         <option value="rel">関連度順（代表的なものが上）</option><option value="new">新着順</option><option value="old">古い順</option>
-        <option value="long">長い順</option><option value="short">短い順</option><option value="cat">カテゴリ順</option>
+        <option value="long">長い順</option><option value="short">短い順</option>
       </select>
       <select id="group" title="表示のしかた"><option value="read">全文を読む</option><option value="cat">該当する語りだけ抜粋して読む</option></select>
-      <label class="row" style="gap:6px;font-weight:700;font-size:.9em"><input type="checkbox" id="openAll" ${S.openAll?'checked':''}> 全文をすべて開く</label>
-      ${opts.student&&S.mine[q]?'<button class="btn sm ghost" id="jumpMine">自分の回答へ</button>':''}
       <span class="cnt2" id="cnt"></span>
     </div>
     <div id="list"></div>`;
@@ -299,12 +321,12 @@ function bindShell(root, opts){
   root.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{ S.part=b.dataset.part; S.filter=''; root.querySelectorAll('[data-part]').forEach(x=>x.classList.toggle('on',x===b)); drawData(opts); });
   $('sort').value=S.sort; $('group').value=S.group;
   $('sort').onchange=()=>{ S.sort=$('sort').value; drawList(opts); };
-  $('openAll').onchange=()=>{ S.openAll=$('openAll').checked; S.open={}; drawList(opts); };
+  if ($('showQ')) $('showQ').onclick=()=>{ const b=$('qbox'); b.hidden=!b.hidden; $('showQ').textContent=b.hidden?'問いを見る':'問いを閉じる'; };
   $('group').onchange=()=>{ S.group=$('group').value; drawList(opts); };
   let t; $('q').oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ S.search=$('q').value.trim(); drawKw(); drawList(opts); },150); };
   if ($('jumpMine')) $('jumpMine').onclick=()=>{ S.filter=''; S.search=''; $('q').value=''; drawData(opts); setTimeout(()=>{ const m=document.querySelector('.ans.me'); if(m) m.scrollIntoView({behavior:'smooth',block:'center'}); },50); };
   if ($('editMine')) $('editMine').onclick=()=>{ S.editing[S.resQ]=true; S.step=S.resQ+'form'; render(); };
-  if ($('writeMine')) $('writeMine').onclick=()=>{ S.step=S.resQ+'form'; render(); window.scrollTo(0,0); };
+  if ($('writeMine')) $('writeMine').onclick=()=>{ if(pastDL(S.resQ)){ S.lateOpen=S.lateOpen||{}; S.lateOpen[S.resQ]=true; } S.step=S.resQ+'form'; render(); window.scrollTo(0,0); };
 }
 
 function drawData(opts){ drawDash(opts); drawKw(); drawList(opts); }
@@ -501,11 +523,20 @@ function renderHeaderRight(){
     $('btnJoin').onclick = ()=>renderLogin(false, (S.resQ||QKEYS[0])+'form');
     return;
   }
-  $('hright').innerHTML = (S.sid && S.view!=='login') ? `<button class="chip ${S.view==='mypage'?'on':''}" id="btnMy">マイページ</button>
-    <button class="chip" id="btnUser" title="入り直す・ニックネームを変更">${esc(S.name)}（${esc(S.nick||'匿名さん')}）</button>` : '';
-  $('hright').innerHTML += `<a class="chip tchip" href="${location.pathname}?admin=1" title="先生用画面">先生用</a>`;
-  if ($('btnMy')) $('btnMy').onclick = ()=>{ S.view = S.view==='mypage'?'main':'mypage'; render(); };
-  if ($('btnUser')) $('btnUser').onclick = ()=>renderLogin(true);
+  if (!S.sid || S.view==='login'){ $('hright').innerHTML=''; return; }
+  // アカウントのメニュー（名前ボタン1つにまとめる）
+  $('hright').innerHTML = `<div class="acct"><button class="acctbtn" id="acctBtn" aria-haspopup="true">👤 ${esc(S.name)} <span class="caret">▾</span></button>
+    <div class="acctmenu" id="acctMenu" hidden>
+      <div class="acctinfo"><b>${esc(S.name)}</b> さん<br>学籍番号 ${esc(S.sid)}<br>表示名「${esc(S.nick||'匿名さん')}」</div>
+      <button class="mi" id="miMy">📚 これまでの回（マイページ）</button>
+      <button class="mi" id="miUser">🔁 別の人として入り直す・表示名の変更</button>
+      <a class="mi" href="${location.pathname}?admin=1">🔑 先生用画面</a>
+    </div></div>`;
+  const menu=$('acctMenu');
+  $('acctBtn').onclick=e=>{ e.stopPropagation(); menu.hidden=!menu.hidden; };
+  document.onclick=e=>{ if(menu && !menu.hidden && !menu.contains(e.target)) menu.hidden=true; };
+  $('miMy').onclick=()=>{ menu.hidden=true; S.view='mypage'; render(); window.scrollTo(0,0); };
+  $('miUser').onclick=()=>{ menu.hidden=true; renderLogin(true); };
 }
 
 function renderLogin(change, after){
@@ -584,7 +615,8 @@ function render(){
     st = nq ? nq+(Q[nq].intro?'intro':'form') : QKEYS[QKEYS.length-1]+'res';
   }
   const q = st.slice(0,2);
-  if (st.endsWith('res') && S.editing[q]) st = q+'form';
+  if (st.endsWith('res') && S.editing[q] && !pastDL(q)) st = q+'form';
+  if (st.endsWith('form') && S.mine[q] && pastDL(q)) st = q+'res';  // 締切後は修正できない
   S.step = st; renderFlow();
   if (st.endsWith('intro')){ S.resQ=''; return renderIntro(q); }
   if (st.endsWith('form')){ S.resQ=''; return renderForm(q); }
@@ -593,9 +625,11 @@ function render(){
   const opts = { student:true };
   const i = QKEYS.indexOf(q), next = QKEYS[i+1];
   const peekNote = S.guest ? `<div class="peek">いまは「見るだけ」です。自分も書きたくなったら、学部・学籍番号・氏名を入れて回答できます。<button class="btn sm" id="peekWrite">回答を書く</button></div>`
-    : !S.mine[q] ? `<div class="peek">まだ回答していません。みんなの回答を読んでから書いてもOKです。<button class="btn sm" id="peekWrite">自分の回答を書く</button></div>` : '';
+    : (!S.mine[q] && pastDL(q)) ? `<div class="peek late">まだ提出していません。提出締切（${esc(Q[q].deadlineText||'')}）を過ぎているため、これから出す場合は<b>遅延提出（減点の対象）</b>になります。<button class="btn sm" id="peekWrite">遅延提出する</button></div>`
+    : !S.mine[q] ? `<div class="peek">まだ回答していません。みんなの回答を読んでから書いてもOKです。<button class="btn sm" id="peekWrite">自分の回答を書く</button></div>`
+    : (pastDL(q) ? `<div class="peek">提出締切（${esc(Q[q].deadlineText||'')}）を過ぎたため、提出したレポートは修正できません。${S.mine[q].late?'（遅延提出として受け付けました）':''}</div>` : '');
   $('view').innerHTML = peekNote + whoBox('res') + resultsShell(q, opts) + (next && !S.mine[next] ? `<div class="center" style="margin-top:24px"><button class="btn" id="nextQ">${esc(Q[next].title)}へ進む →</button></div>` : '');
-  if ($('peekWrite')) $('peekWrite').onclick=()=>{ S.step=q+'form'; render(); window.scrollTo(0,0); };
+  if ($('peekWrite')) $('peekWrite').onclick=()=>{ if(pastDL(q)){ S.lateOpen=S.lateOpen||{}; S.lateOpen[q]=true; } S.step=q+'form'; render(); window.scrollTo(0,0); };
   if ($('nextQ')) $('nextQ').onclick=()=>{ S.step=next+'form'; render(); window.scrollTo(0,0); };
   bindShell($('view'), opts);
   if (S.res && S.res.q===q) drawData(opts);
@@ -616,14 +650,26 @@ function renderIntro(q){
 
 // ログイン中の人と、記録される名前をはっきり見せる
 function whoBox(kind){
-  if (!S.sid || S.guest) return '';
-  const msg = kind==='form' ? 'このレポートは、この学籍番号・氏名で記録されます。' : 'あなたの回答は、この学籍番号・氏名で記録されています。';
-  return `<div class="whoami"><div><b>${esc(S.name)}</b> さん（学籍番号 ${esc(S.sid)}／ニックネーム「${esc(S.nick||'匿名さん')}」）としてログイン中です。<br><span>${msg}あなたではない場合や、ニックネームを変えたい場合は「入り直す」を押してください。</span></div>
-    <button class="btn sm ghost" type="button" onclick="renderLogin(true)">入り直す</button></div>`;
+  if (!S.sid || S.guest || kind!=='form') return '';
+  return `<div class="whoami">✍️ <b>${esc(S.name)}</b> さん（学籍番号 ${esc(S.sid)}）として記録されます。<a href="#" onclick="renderLogin(true);return false">別の人の場合はこちら</a></div>`;
 }
 function renderForm(q){
   const qq = Q[q], old = S.mine[q];
-  let h = whoBox('form') + `<div class="card ${qq.long?'longform':''}" style="max-width:860px;margin:0 auto"><h2>${esc(qq.title)}</h2><p class="lead">${esc(qq.lead)}</p><form data-q="${q}" onsubmit="return false">`;
+  const past = pastDL(q), late = past && !old;
+  S.lateOpen = S.lateOpen || {};
+  if (late && !S.lateOpen[q]){
+    // 締切後・未提出：遅延提出するか、みんなの意見を見るかを選ぶ
+    $('view').innerHTML = whoBox('form') + `<div class="card" style="max-width:860px;margin:0 auto"><h2>${esc(qq.title)}</h2>
+      <div class="dlbox late"><b>提出締切（${esc(qq.deadlineText||'')}）を過ぎました。</b><br>
+      これから提出する場合は<b>遅延提出</b>になり、<b>減点の対象</b>になります。遅延提出したレポートは、提出後に修正できません。</div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="goLate">遅延提出する</button><button class="btn ghost" id="seeOthers">他の人の意見を見る</button></div></div>`;
+    $('goLate').onclick=()=>{ S.lateOpen[q]=true; renderForm(q); window.scrollTo(0,0); };
+    $('seeOthers').onclick=()=>{ S.step=q+'res'; render(); window.scrollTo(0,0); };
+    return;
+  }
+  const dl = qq.deadline ? (late ? `<div class="dlbox late"><b>遅延提出</b>：提出締切（${esc(qq.deadlineText||'')}）を過ぎているため、<b>減点の対象</b>になります。提出後は修正できません。</div>`
+    : `<div class="dlbox">提出締切：<b>${esc(qq.deadlineText||'')}</b>　締切までは何度でも修正できます。締切を過ぎると修正できなくなります。</div>`) : '';
+  let h = whoBox('form') + `<div class="card ${qq.long?'longform':''}" style="max-width:860px;margin:0 auto"><h2>${esc(qq.title)}</h2>${dl}<p class="lead">${esc(qq.lead)}</p><form data-q="${q}" onsubmit="return false">`;
   qq.parts.forEach(p=>{
     const draft = ls('draft_'+S.sid+'_'+q+p.key);
     const val = draft!=null ? draft : (old ? (old.parts.find(x=>x.key===p.key)||{}).text||'' : '');
@@ -632,8 +678,8 @@ function renderForm(q){
       <textarea id="t_${p.key}" data-k="${p.key}" placeholder="${p.required===false?'（任意）':'ここに書いてください'}">${esc(val)}</textarea>
       <div class="cnt"><span id="c_${p.key}">${val.length}</span> 字</div>`;
   });
-  h += `<p class="hint">送信すると、みんなの意見とAIによる分析が見られます。送信後も修正できます。${qq.parts.some(p=>p.ai===false)?'<br>2のメッセージは、授業関係者に共有する場合があります。':''}</p>
-    <div class="row" style="margin-top:10px"><button class="btn" id="send">${old?'修正して送信':'送信してみんなの意見を見る'}</button>
+  h += `<p class="hint">送信すると、みんなの意見とAIによる分析が見られます。${past?'':'締切までは、送信後も修正できます。'}${qq.parts.some(p=>p.ai===false)?'<br>2のメッセージは、授業関係者に共有する場合があります。':''}</p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="send">${late?'遅延提出する':(old?'修正して送信':'送信してみんなの意見を見る')}</button>
     ${qq.noPeek?'':'<button class="btn ghost" id="peek" type="button">回答せずに、みんなの回答を見る</button>'}
     ${qq.intro?'<button class="btn ghost" id="backIntro" type="button">見学の視点にもどる</button>':''}
     ${old?'<button class="btn ghost" id="cancel" type="button">修正をやめる</button>':''}</div><div class="err" id="err"></div></form></div>`;
@@ -648,7 +694,7 @@ function renderForm(q){
     if (miss.length){ $('err').textContent='必須の欄（'+miss.map(p=>p.label).join('・')+'）に記入してください'; return; }
     $('send').disabled=true; $('send').innerHTML='<span class="spin"></span> 送信中';
     try{
-      const st = await call('submitAnswer', Object.assign({sid:S.sid, nick:S.nick, name:S.name, fac:S.fac, q}, v));
+      const st = await call('submitAnswer', Object.assign({sid:S.sid, nick:S.nick, name:S.name, fac:S.fac, q, late}, v));
       S.mine = st.mine; S.phase = st.phase; S.editing[q]=false; S.step = q+'res';
       qq.parts.forEach(p=>ls('draft_'+S.sid+'_'+q+p.key,null));
       toast('送信しました。AIがあなたの回答を読んでいます…'); render(); window.scrollTo(0,0); kick(q);
