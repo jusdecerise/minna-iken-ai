@@ -204,6 +204,7 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 .whoami span{color:var(--sub);font-size:.92em}
 .whoami .btn{white-space:nowrap;flex-shrink:0}
 .teacherlink{margin:22px 0 0;text-align:right;font-size:.9em}.teacherlink a{color:var(--sub);font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px}.teacherlink a:hover{background:#eef4ff;color:var(--blue)}
+.tchip{text-decoration:none;color:var(--sub)!important;font-size:.85em}
 </style>
 </head>
 <body>
@@ -497,6 +498,7 @@ function renderHeaderRight(){
   }
   $('hright').innerHTML = (S.sid && S.view!=='login') ? `<button class="chip ${S.view==='mypage'?'on':''}" id="btnMy">マイページ</button>
     <button class="chip" id="btnUser" title="入り直す・ニックネームを変更">${esc(S.name)}（${esc(S.nick||'匿名さん')}）</button>` : '';
+  $('hright').innerHTML += `<a class="chip tchip" href="${location.pathname}?admin=1" title="先生用画面">先生用</a>`;
   if ($('btnMy')) $('btnMy').onclick = ()=>{ S.view = S.view==='mypage'?'main':'mypage'; render(); };
   if ($('btnUser')) $('btnUser').onclick = ()=>renderLogin(true);
 }
