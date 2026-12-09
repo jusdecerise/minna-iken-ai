@@ -196,6 +196,9 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 .foldbtn{margin-top:6px;border:0;background:#eef4ff;color:var(--blue);font-weight:800;border-radius:999px;padding:5px 14px;cursor:pointer;font-size:.88em}
 .foldbtn:hover{background:#dbe7ff}
 .longform textarea{min-height:420px!important}
+.rtx.exq2{border-left:4px solid var(--line);padding-left:12px;font-size:15.5px}
+.rmeta .rep{display:block;color:#b7791f;font-size:.85em;margin-top:2px}
+.grp .rlist{margin-top:6px}
 </style>
 </head>
 <body>
@@ -206,17 +209,18 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 <div class="toast" id="toast"></div>
 <script>
 const MODE = /[?&]admin=1/.test(location.search) ? 'admin' : 'student';
-const Q = {"r3": {"title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "long": true, "lead": "ゲスト講義「DCCは、学校や教師の役割をどのように変容させうるか？」（広島大学・川本吉太郎先生）を踏まえて、次の2つの問いについてレポートを書いてください。", "parts": [{"key": "a", "label": "1", "short": "1. DCCは誰にとって必要か", "required": true, "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。\nWordやGoogleドキュメントなどで書いたものを貼り付けてもかまいません。書いている途中の内容は、この端末に自動で一時保存されます。\n提出したレポートは、ニックネームとともにほかの受講者にも共有されます（氏名・学籍番号は表示されません）。"}, {"key": "b", "label": "2", "short": "2. 学校や教師の役割の変容", "required": true, "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。"}, {"key": "c", "label": "3", "short": "3. 感想・質問", "required": false, "feat": false, "text": "今日の授業の感想や、登壇者への質問（任意）", "help": "今日の授業を受けて感じたことや、川本先生に聞いてみたいことを自由に書いてください。\nここに書いた感想や質問は、登壇者（川本先生）にお伝えします。ただし、すべての質問にお答えいただけるとは限りません。"}]}};
+const Q = {"r3": {"title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "long": true, "lead": "ゲスト講義「DCCは、学校や教師の役割をどのように変容させうるか？」（広島大学・川本吉太郎先生）を踏まえて、次の2つの問いについてレポートを書いてください。", "parts": [{"key": "a", "label": "1", "short": "1. DCCは誰にとって必要か", "required": true, "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。\nWordやGoogleドキュメントなどで書いたものを貼り付けてもかまいません。書いている途中の内容は、この端末に自動で一時保存されます。\n提出したレポートは、ニックネームとともにほかの受講者にも共有されます（氏名・学籍番号は表示されません）。"}, {"key": "b", "label": "2", "short": "2. 学校や教師の役割の変容", "required": true, "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）", "help": "講義で紹介された事例やデータ、見学した授業、自分の経験などを根拠にして書いてください。"}, {"key": "c", "label": "3", "short": "3. 感想・質問", "required": false, "feat": false, "text": "今日の授業の感想や、登壇者への質問（任意）", "help": "今日の授業を受けて感じたことや、川本先生に聞いてみたいことを自由に書いてください。\nここに書いた感想や質問は、登壇者（川本先生）にお伝えします。ただし、すべての質問にお答えいただけるとは限りません。"}], "noPeek": true}};
 const APP_TITLE = 'みんなの意見AI';
 const API_URL = "https://script.google.com/macros/s/AKfycbzsJutOhCxwJOFcD5yx67WAsxqfrIF73DTg1N8Yax8dOs-OfSnI5SJ9uEpP_7G1U7hp/exec";
 const QKEYS = Object.keys(Q);
+const NO_PEEK = QKEYS.some(q=>Q[q].noPeek);
 const CAT_COLORS = ['#1857e0','#0aa5e8','#0f9d76','#7b4de0','#e8780a','#d6336c','#4a6a8a','#2f7d32'];
 const OTHER_COLOR = '#8a96ab';
 const STOP = new Set(['広域交流','オンライン','子ども','子供','地域','学び','感じ','見学','交流','ICT','学習','思う','考える','高校','生徒','自分','場合','必要','可能','活用','普及','授業','先生','教師','学校','理由','ため','こと','もの','よう','動画','実践','印象','受験']);
 const LS = 'mict_';
 
 const S = { sid:'', name:'', fac:'', nick:'', phase:'', mine:{}, view:'main', step:'', editing:{},
-  resQ:'', open:{}, openAll:false, res:null, resKey:'', part:'a', filter:'', search:'', sort:'rel', group:(window.innerWidth<700?'card':'read'), catSig:{}, pass:'', ov:null };
+  resQ:'', open:{}, openAll:true, res:null, resKey:'', part:'a', filter:'', search:'', sort:'rel', group:'read', catSig:{}, pass:'', ov:null };
 
 // ---------- 共通 ----------
 const $ = id => document.getElementById(id);
@@ -239,7 +243,8 @@ function steps(){ const a=[]; QKEYS.forEach((q,i)=>{ const pre = QKEYS.length>1 
 function reachable(st){
   const q = st.slice(0,2), i = QKEYS.indexOf(q);
   const prevDone = i===0 || !!S.mine[QKEYS[i-1]];
-  if (S.guest) return st.endsWith('res');
+  if (S.guest) return st.endsWith('res') && !Q[q].noPeek;
+  if (st.endsWith('res') && Q[q].noPeek) return !!S.mine[q];  // 提出するまで結果は見られない
   return prevDone;
 }
 function renderFlow(){
@@ -270,8 +275,8 @@ function resultsShell(q, opts){
         <option value="rel">関連度順（代表的なものが上）</option><option value="new">新着順</option><option value="old">古い順</option>
         <option value="long">長い順</option><option value="short">短い順</option><option value="cat">カテゴリ順</option>
       </select>
-      <select id="group" title="表示のしかた"><option value="read">全文を1列でザーッと読む</option><option value="card">カードで並べる</option><option value="cat">カテゴリごとに抜粋を並べる</option></select>
-      <label class="row" style="gap:6px;font-weight:700;font-size:.9em"><input type="checkbox" id="openAll" ${S.openAll?'checked':''}> 長い回答もすべて開く</label>
+      <select id="group" title="表示のしかた"><option value="read">全文を読む</option><option value="cat">該当する語りだけ抜粋して読む</option></select>
+      <label class="row" style="gap:6px;font-weight:700;font-size:.9em"><input type="checkbox" id="openAll" ${S.openAll?'checked':''}> 全文をすべて開く</label>
       ${opts.student&&S.mine[q]?'<button class="btn sm ghost" id="jumpMine">自分の回答へ</button>':''}
       <span class="cnt2" id="cnt"></span>
     </div>
@@ -382,6 +387,17 @@ function readRow(a, col, focus){
     <div>${foldable(a, markedText(a.text, focus ? a.tags.filter(t=>t.c===focus) : a.tags, col), 'rtx')}</div></div>`;
 }
 // カテゴリに当たる語りの抜粋カード
+// 抜粋を1列で：左に名前とタグ、右に該当する語り
+function exRow(a, t, col){
+  const c = col[t.c]||OTHER_COLOR;
+  const q = t.q || (a.text.length>160 ? a.text.slice(0,160)+'…' : a.text);
+  const whole = t.q && a.text.replace(/\s+/g,'').length > t.q.replace(/\s+/g,'').length + 10;
+  return `<div class="rrow ans ${a.mine?'me':''}">
+    <div class="rmeta">${a.mine?'<span class="me-badge">あなた</span>':''}<b>${esc(a.nick)}</b>${(t.s||0)>=5?'<span class="rep">★ 代表的</span>':''}
+      <div class="rtags"><span class="tag" style="background:${c}">${esc(t.c)}</span>${uniqCats(a.tags).filter(x=>x!==t.c).map(x=>`<span class="tag sub" style="color:${col[x]||OTHER_COLOR};border-color:${col[x]||OTHER_COLOR}">${esc(x)}</span>`).join('')}</div></div>
+    <div><div class="rtx exq2" style="border-left-color:${c}">${hl(q)}</div>
+    ${whole?`<details class="whole"><summary>このレポートの全文を読む（${a.text.length}字）</summary><div class="rtx">${markedText(a.text,a.tags,col)}</div></details>`:''}</div></div>`;
+}
 function exCard(a, t, col){
   const c = col[t.c]||OTHER_COLOR;
   const q = t.q || (a.text.length>140 ? a.text.slice(0,140)+'…' : a.text);
@@ -411,29 +427,29 @@ function drawList(opts){
   // タグごとの抜粋を並べ替え（関連度順なら、そのタグの関連度が高い順）
   const exList = (items,c)=>{ const xs = items.flatMap(a=>exOf(a,c).map(t=>({a,t})));
     if (S.sort==='rel') xs.sort((p,q)=>((q.t.s||3)-(p.t.s||3))||(q.a.ts-p.a.ts));
-    return xs.map(x=>exCard(x.a,x.t,col)).join(''); };
-  if (S.group==='read'){
+    return xs.map(x=>exRow(x.a,x.t,col)).join(''); };
+  if (S.group!=='cat'){
     // 全文を1列で：カテゴリを選んでいれば、その部分だけ色付けして全文を並べる
     let xs = list;
     if (S.filter && S.sort==='rel') xs = list.slice().sort((x,y)=>(Math.max(...exOf(y,S.filter).map(t=>t.s||3))-Math.max(...exOf(x,S.filter).map(t=>t.s||3)))||(y.ts-x.ts));
     $('list').innerHTML = `<div class="rlist">${xs.map(a=>readRow(a,col,S.filter)).join('')}</div>`;
   } else if (S.filter){
     // カテゴリを選んだとき：その要素に当たる語りの抜粋を並べる
-    $('list').innerHTML = `<div class="grid">${exList(list,S.filter)}</div>`;
+    $('list').innerHTML = `<div class="rlist">${exList(list,S.filter)}</div>`;
   } else if (S.group==='cat'){
     const groups = part.categories.map(c=>c.name);
     let h = groups.map(g=>{ const items=list.filter(a=>hasCat(a,g)); if(!items.length) return '';
       return `<div class="grp"><h4><span class="dot" style="background:${col[g]||OTHER_COLOR}"></span>${esc(g)}<span class="hint">${items.length}件</span></h4>
-        <div class="grid">${exList(items,g)}</div></div>`; }).join('');
+        <div class="rlist">${exList(items,g)}</div></div>`; }).join('');
     const wait = list.filter(a=>!a.tags.length);
-    if (wait.length) h += `<div class="grp"><h4><span class="dot" style="background:var(--line)"></span>分類待ち<span class="hint">${wait.length}件</span></h4><div class="grid">${wait.map(a=>card(a,col)).join('')}</div></div>`;
+    if (wait.length) h += `<div class="grp"><h4><span class="dot" style="background:var(--line)"></span>分類待ち<span class="hint">${wait.length}件</span></h4><div class="rlist">${wait.map(a=>readRow(a,col,'')).join('')}</div></div>`;
     $('list').innerHTML = h;
   } else {
     $('list').innerHTML = `<div class="grid">${list.map(a=>card(a,col)).join('')}</div>`;
   }
 }
 const _drawList = drawList;
-drawList = function(opts){ _drawList(opts); const l=$('list'); if(!l) return;
+drawList = function(opts){ _drawList(opts); const oa=$('openAll'); if(oa) oa.parentElement.style.display = S.group==='cat'?'none':''; const l=$('list'); if(!l) return;
   l.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>{ const id=b.dataset.fold; const was=S.openAll||S.open[id];
     if (S.openAll){ S.openAll=false; if($('openAll')) $('openAll').checked=false; }
     S.open[id]=!was; const y=b.getBoundingClientRect().top; drawList(opts);
@@ -446,7 +462,7 @@ function curOpts(){ return { student: MODE!=='admin' }; }
 function studentInit(){
   S.sid = ls('sid')||''; S.nick = ls('nick')||''; S.name = ls('name')||''; S.fac = ls('fac')||'';
   if (!S.sid || !S.name || !S.fac){
-    if (/[?&]view=1/.test(location.search)) return startGuest();
+    if (/[?&]view=1/.test(location.search) && !NO_PEEK) return startGuest();
     renderLogin(); return;
   }
   S.guest = false;
@@ -499,7 +515,7 @@ function renderLogin(change, after){
     <div class="row" style="margin-top:20px"><button class="btn" id="go">${change?'変更する':'はじめる'}</button>
     ${change?'<button class="btn ghost" id="cancel">もどる</button>':''}</div>
     <div class="err" id="err"></div>
-    ${change?'':`<div class="guestbox"><p>まず、ほかの人の回答を読んでみたい人は</p>
+    ${(change||NO_PEEK)?'':`<div class="guestbox"><p>まず、ほかの人の回答を読んでみたい人は</p>
       <button class="btn ghost" id="guest">名前を入れずに、みんなの回答だけ見る →</button>
       <p class="hint" style="margin:6px 0 0">見るだけのときは、ニックネームと回答だけが表示されます。書きたくなったら、いつでも右上の「回答を書く」からこの画面にもどれます。</p></div>`}</div>`;
   $('go').onclick = async ()=>{
@@ -599,12 +615,12 @@ function renderForm(q){
   });
   h += `<p class="hint">送信すると、みんなの意見とAIによる分析が見られます。送信後も修正できます。${qq.parts.some(p=>p.ai===false)?'<br>2のメッセージは、授業関係者に共有する場合があります。':''}</p>
     <div class="row" style="margin-top:10px"><button class="btn" id="send">${old?'修正して送信':'送信してみんなの意見を見る'}</button>
-    <button class="btn ghost" id="peek" type="button">回答せずに、みんなの回答を見る</button>
+    ${qq.noPeek?'':'<button class="btn ghost" id="peek" type="button">回答せずに、みんなの回答を見る</button>'}
     ${qq.intro?'<button class="btn ghost" id="backIntro" type="button">見学の視点にもどる</button>':''}
     ${old?'<button class="btn ghost" id="cancel" type="button">修正をやめる</button>':''}</div><div class="err" id="err"></div></form></div>`;
   $('view').innerHTML = h;
   document.querySelectorAll('textarea').forEach(t=>t.oninput=()=>{ $('c_'+t.dataset.k).textContent=t.value.length; ls('draft_'+S.sid+'_'+q+t.dataset.k, t.value); });
-  $('peek').onclick=()=>{ S.editing[q]=false; S.step=q+'res'; render(); window.scrollTo(0,0); };
+  if ($('peek')) $('peek').onclick=()=>{ S.editing[q]=false; S.step=q+'res'; render(); window.scrollTo(0,0); };
   if ($('backIntro')) $('backIntro').onclick=()=>{ S.step=q+'intro'; render(); window.scrollTo(0,0); };
   if ($('cancel')) $('cancel').onclick=()=>{ qq.parts.forEach(p=>ls('draft_'+S.sid+'_'+q+p.key,null)); S.editing[q]=false; S.step=q+'res'; render(); };
   $('send').onclick = async ()=>{
