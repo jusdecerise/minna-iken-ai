@@ -203,6 +203,7 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 .whoami b{font-size:1.1em}
 .whoami span{color:var(--sub);font-size:.92em}
 .whoami .btn{white-space:nowrap;flex-shrink:0}
+.teacherlink{margin:22px 0 0;text-align:right;font-size:.9em}.teacherlink a{color:var(--sub);font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px}.teacherlink a:hover{background:#eef4ff;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -521,7 +522,7 @@ function renderLogin(change, after){
     <div class="err" id="err"></div>
     ${(change||NO_PEEK)?'':`<div class="guestbox"><p>まず、ほかの人の回答を読んでみたい人は</p>
       <button class="btn ghost" id="guest">名前を入れずに、みんなの回答だけ見る →</button>
-      <p class="hint" style="margin:6px 0 0">見るだけのときは、ニックネームと回答だけが表示されます。書きたくなったら、いつでも右上の「回答を書く」からこの画面にもどれます。</p></div>`}</div>`;
+      <p class="hint" style="margin:6px 0 0">見るだけのときは、ニックネームと回答だけが表示されます。書きたくなったら、いつでも右上の「回答を書く」からこの画面にもどれます。</p></div>`}<p class="teacherlink"><a href="${location.pathname}?admin=1">先生用画面へ →</a></p></div>`;
   $('go').onclick = async ()=>{
     const sid = $('sid').value.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\s+/g,'').toUpperCase();
     const fac = $('fac').value.trim().slice(0,40), nm = $('nm').value.trim().slice(0,40);
