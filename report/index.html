@@ -719,7 +719,7 @@ function adminRender(){
   $('view').innerHTML = `<div id="adm">
   <div class="dash" style="margin-top:0">
     <div class="panel"><h3>回答状況</h3><div id="stats"></div>
-      <p class="meta" style="margin-top:10px">学生用URL：<a href="${esc(S.ov.studentUrl||'')}" target="_blank">${esc(S.ov.studentUrl||'')}</a><br>
+      <p class="meta" style="margin-top:10px">学生用URL：<a href="${esc(location.origin+location.pathname)}" target="_blank">${esc(location.origin+location.pathname)}</a><br>
       <a href="${esc(S.ov.sheetUrl)}" target="_blank">スプレッドシートを開く</a>　／　モデル：${esc(S.ov.model)}</p></div>
     <div class="panel"><h3>AI分類</h3>
       <p class="hint" style="margin-top:0">学生が回答・閲覧するたびに自動で分類が進みます。カテゴリは回答数の節目（40名なら6・14・24・34件）で整理し直します。</p>
