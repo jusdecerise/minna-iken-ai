@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>みんなの意見AI｜教育とICT 第4回 自由進度学習</title>
+<style>
+:root{
+  --blue:#1857e0; --blue-d:#0f3fae; --blue-l:#eaf1ff; --cyan:#0aa5e8; --ink:#14213d; --sub:#3d4a63;
+  --line:#d5def0; --bg:#f5f8fe; --white:#fff; --accent:#ff4d5e; --ok:#0f9d76;
+  --c0:#1857e0; --c1:#0aa5e8; --c2:#0f9d76; --c3:#7b4de0; --c4:#e8780a; --c5:#d6336c; --c6:#4a6a8a;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;
+  color:var(--ink);background:var(--bg);font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.hrow{display:flex;align-items:center;gap:12px;padding:12px 0}
+.logo{font-weight:800;font-size:20px;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.logo i{display:inline-block;width:26px;height:26px;border-radius:50%;
+  background:conic-gradient(var(--blue) 0 25%,var(--cyan) 0 50%,var(--blue) 0 75%,var(--cyan) 0)}
+.spacer{flex:1}
+.chip{border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--white);cursor:pointer;font-weight:700;font-size:15px}
+.chip:hover{border-color:var(--blue)}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 0 12px}
+.step{border-radius:10px;padding:8px 6px;text-align:center;font-weight:700;font-size:14px;line-height:1.35;
+  background:var(--bg);color:#5b6880;border:2px solid transparent}
+.step b{display:block;font-size:12px;font-weight:700;opacity:.8}
+.step.done{background:var(--blue-l);color:var(--blue-d)}
+.step.now{background:var(--blue);color:#fff;border-color:var(--blue)}
+main{padding:26px 0 80px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:26px;margin-bottom:20px}
+.card h2{margin:0 0 6px;font-size:24px}
+.lead{white-space:pre-wrap;color:var(--sub);margin:0 0 18px;font-weight:600}
+.qbox{border-left:6px solid var(--blue);background:var(--blue-l);border-radius:0 12px 12px 0;padding:12px 16px;margin:18px 0 10px;font-weight:700}
+.qbox .lb{color:var(--blue);font-size:22px;margin-right:6px}
+textarea{width:100%;min-height:150px;border:2px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical;background:#fff}
+textarea:focus,input:focus{outline:none;border-color:var(--blue)}
+input[type=text],input[type=password]{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+label.f{display:block;font-weight:800;margin:16px 0 6px}
+.hint{color:var(--sub);font-size:15px}
+.cnt{text-align:right;color:var(--sub);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:12px;padding:13px 26px;
+  font-weight:800;font-size:18px;cursor:pointer;background:var(--blue);color:#fff}
+.btn:hover{background:var(--blue-d)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:var(--white);color:var(--blue);border:2px solid var(--blue)}
+.btn.ghost:hover{background:var(--blue-l)}
+.btn.sm{font-size:15px;padding:8px 16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+.big-ico{font-size:52px;line-height:1;margin-bottom:8px}
+.banner{background:#fff6e5;border:1px solid #f3c66b;border-radius:12px;padding:12px 16px;font-weight:700;margin-bottom:16px}
+.mine{background:var(--blue-l);border-radius:12px;padding:14px 16px;white-space:pre-wrap;margin:8px 0}
+.feat{border:2px solid var(--cyan);border-radius:14px;padding:16px 18px;background:#f0faff;margin:10px 0}
+.feat h4{margin:0 0 6px;color:#0a77a8;font-size:16px}
+.tag{display:inline-block;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:800;color:#fff;background:var(--c6)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:14px 0 20px}
+.cat{border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;background:#fff;text-align:left}
+.cat:hover{border-color:var(--blue)}
+.cat.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.cat .nm{font-weight:800;font-size:18px;display:flex;justify-content:space-between;gap:8px}
+.cat .ds{color:var(--sub);font-size:15px;line-height:1.55;margin-top:4px}
+.bar{height:10px;border-radius:999px;background:var(--bg);margin-top:10px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:999px}
+.ans{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:#fff}
+.ans.me{border:2px solid var(--accent)}
+.ans .who{font-weight:800;font-size:15px;color:var(--sub);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.ans .tx{white-space:pre-wrap}
+.me-badge{background:var(--accent);color:#fff;border-radius:6px;padding:0 8px;font-size:13px}
+.meta{color:var(--sub);font-size:14px;margin:4px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:12px;
+  font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:50;max-width:90vw}
+.toast.show{opacity:1}
+.err{color:#c62828;font-weight:700;margin-top:10px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{background:var(--blue-l);border-radius:14px;padding:14px 18px}
+.stat .n{font-size:40px;font-weight:800;color:var(--blue);line-height:1.1}
+.phbtns{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.phbtns button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;font-weight:800;cursor:pointer;line-height:1.4}
+.phbtns button.now{background:var(--blue);border-color:var(--blue);color:#fff}
+.log{background:var(--bg);border-radius:10px;padding:10px 14px;font-size:14px;white-space:pre-wrap;max-height:160px;overflow:auto}
+body.proj{font-size:22px}
+body.proj .cat .nm{font-size:24px}
+body.proj .cat .ds{font-size:18px}
+body.proj .ans .who{font-size:18px}
+@media (max-width:640px){
+  body{font-size:16px}
+  .card{padding:20px 16px}
+  .step{font-size:12px;padding:6px 2px}
+  .step b{font-size:11px}
+  .grid2,.phbtns{grid-template-columns:1fr 1fr}
+  .logo{font-size:16px;white-space:nowrap}
+  #hright{flex-wrap:nowrap;gap:6px}
+  #hright .chip{font-size:13px;padding:5px 10px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+/* ===== v3: 結果ダッシュボード ===== */
+.wrap{max-width:1180px}
+header{position:static}
+.hrow{padding:10px 0}
+.flow{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px}
+.flow span{padding:4px 12px;border-radius:999px;background:var(--bg);color:#5b6880;cursor:default}
+.flow span.on{background:var(--blue);color:#fff}
+.flow span.ok{background:var(--blue-l);color:var(--blue-d);cursor:pointer}
+.flow i{color:#9aa7c0;font-style:normal}
+main{padding:18px 0 80px}
+.qline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.qline h2{margin:0;font-size:22px}
+details.q{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:8px 14px;flex:1;min-width:260px}
+details.q summary{cursor:pointer;font-weight:800;color:var(--blue-d);font-size:15px}
+details.q p{margin:8px 0 2px;white-space:pre-wrap}
+.seg{display:inline-flex;background:var(--white);border:2px solid var(--line);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:none;background:none;border-radius:10px;padding:8px 16px;font-weight:800;cursor:pointer;color:var(--sub);font-size:16px}
+.seg button.on{background:var(--blue);color:#fff}
+.dash{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin:14px 0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.panel h3{margin:0 0 10px;font-size:16px;color:var(--sub);letter-spacing:.04em}
+.kpis{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}
+.kpi b{display:block;font-size:34px;line-height:1.1;color:var(--blue)}
+.kpi span{font-size:13px;font-weight:700;color:var(--sub)}
+.stack{display:flex;height:30px;border-radius:10px;overflow:hidden;background:var(--bg);margin:4px 0 12px}
+.stack div{height:100%;transition:width .6s;cursor:pointer;min-width:3px}
+.legend{display:grid;gap:4px}
+.lg{display:grid;grid-template-columns:14px 1fr auto auto;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer;border:2px solid transparent;background:none;text-align:left;width:100%}
+.lg:hover{background:var(--bg)}
+.lg.sel{border-color:var(--blue);background:var(--blue-l)}
+.lg .sw{width:14px;height:14px;border-radius:4px}
+.lg .nm{font-weight:800;line-height:1.35}
+.lg .nm small{display:block;font-weight:600;color:var(--sub);font-size:13px}
+.lg .ct{font-weight:900;font-size:18px}
+.lg .pc{font-size:13px;color:var(--sub);font-weight:700;min-width:38px;text-align:right}
+.sum{margin:0;padding-left:1.2em}
+.sum li{margin:4px 0;font-weight:600;line-height:1.6}
+.feat{margin:12px 0 0}
+.kw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 12px}
+.kw .lbl{font-weight:800;color:var(--sub);font-size:14px;margin-right:4px}
+.kw button{border:1px solid var(--line);background:var(--white);border-radius:999px;padding:3px 12px;font-weight:700;cursor:pointer;font-size:14px}
+.kw button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kw button small{color:var(--sub);margin-left:4px}
+.kw button.on small{color:#cfd8ea}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px 12px;position:sticky;top:6px;z-index:5;box-shadow:0 4px 16px rgba(20,33,61,.06)}
+.tools input[type=search]{flex:1;min-width:180px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px}
+.tools select{border:2px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:700;background:#fff;font-size:15px}
+.tools .cnt2{font-weight:800;color:var(--sub);font-size:14px}
+.grid{columns:3 300px;column-gap:12px;margin-top:12px}
+.grid .ans{break-inside:avoid;margin-bottom:12px;border-left:6px solid var(--c6)}
+.grp{margin-top:18px}
+.grp h4{margin:0 0 4px;font-size:18px;display:flex;gap:8px;align-items:center}
+.grp h4 .dot{width:12px;height:12px;border-radius:50%}
+.ans .tx mark{background:#fff1a8;padding:0 2px;border-radius:3px}
+.ans .len{margin-left:auto;font-size:12px;color:#7b879d;font-weight:700}
+.empty2{text-align:center;color:var(--sub);padding:30px;font-weight:700}
+.formq{background:var(--blue-l);border-radius:12px;padding:12px 16px;font-weight:700;margin:16px 0 8px}
+.formq .lb{color:var(--blue);font-size:22px;margin-right:6px}
+body.proj{font-size:20px}
+body.proj .grid{columns:3 360px}
+@media (max-width:820px){
+  .dash{grid-template-columns:1fr}
+  .flow{display:none}
+  .grid{columns:1}
+  .tools{position:static}
+}
+
+/* 1の欄は大きく */
+textarea#t_a{min-height:340px}
+textarea{min-height:170px}
+@media (max-width:820px){textarea#t_a{min-height:260px}}
+.qt{background:color-mix(in srgb,var(--qc) 14%,transparent);border-bottom:2px solid var(--qc);border-radius:3px;padding:0 1px}
+.ans.ex .exq{font-size:1.02em;line-height:1.8;padding-left:10px;border-left:3px solid #e3e8f0}
+.tag.sub{background:transparent!important;border:1.5px solid;font-weight:700}
+details.whole{margin-top:8px}details.whole summary{cursor:pointer;color:var(--blue);font-weight:700;font-size:.9em}
+details.whole .tx{margin-top:6px;color:#334}
+.peek{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#eef4ff;border:1px solid #c9dafc;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-weight:700}
+.who .tag{margin-left:4px}
+.rep{margin-top:6px;font-size:.82em;font-weight:800;color:#b7791f}
+.busy{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f3d19c;font-weight:800;color:#8a5a00}
+.rlist{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rrow.ans{display:grid;grid-template-columns:170px 1fr;gap:18px;padding:14px 18px;margin:0;border:0;border-left:0;border-radius:0;border-bottom:1px solid #edf0f5;box-shadow:none}
+.rrow.ans:last-child{border-bottom:0}
+.rrow.ans.me{background:#f4f8ff}
+.rmeta{font-size:.88em;line-height:1.5;color:#334}
+.rmeta b{display:block;font-size:1.05em;color:#111;word-break:break-all}
+.rmeta .len{color:var(--sub);font-size:.85em}
+.rtags{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}.rtags .tag{margin:0;font-size:.78em}
+.rtx{white-space:pre-wrap;line-height:1.75;font-size:15px;color:#1b2333}
+@media(max-width:700px){.rrow.ans{grid-template-columns:1fr;gap:6px}.rtags{display:inline-flex;margin:0 0 0 6px}}
+body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1fr}
+.guestbox{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line)}.guestbox p{margin:0 0 8px;font-weight:700}
+.folded{max-height:13.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.foldbtn{margin-top:6px;border:0;background:#eef4ff;color:var(--blue);font-weight:800;border-radius:999px;padding:5px 14px;cursor:pointer;font-size:.88em}
+.foldbtn:hover{background:#dbe7ff}
+.longform textarea{min-height:420px!important}
+.rtx.exq2{border-left:4px solid var(--line);padding-left:12px;font-size:15.5px}
+.rmeta .rep{display:block;color:#b7791f;font-size:.85em;margin-top:2px}
+.grp .rlist{margin-top:6px}
+.whoami{max-width:860px;margin:0 auto 14px;display:flex;gap:14px;align-items:center;justify-content:space-between;background:#eef9f3;border:1.5px solid #9fd8bb;border-radius:12px;padding:12px 16px;font-size:.95em;line-height:1.6}
+.whoami b{font-size:1.1em}
+.whoami span{color:var(--sub);font-size:.92em}
+.whoami .btn{white-space:nowrap;flex-shrink:0}
+.teacherlink{margin:22px 0 0;text-align:right;font-size:.9em}.teacherlink a{color:var(--sub);font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px}.teacherlink a:hover{background:#eef4ff;color:var(--blue)}
+.tchip{text-decoration:none;color:var(--sub)!important;font-size:.85em}
+.loginhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.loginhead h2{margin:0}.teacherbtn{flex-shrink:0;font-size:.88em;font-weight:800;color:var(--blue);text-decoration:none;border:1.5px solid var(--blue);border-radius:999px;padding:6px 14px;background:#fff}.teacherbtn:hover{background:#eef4ff}
+.sesshead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sesshead h2{margin:0;flex:1 1 300px}
+.sesshead .btn{text-decoration:none}
+.mydet{margin-top:10px}.mydet summary{cursor:pointer;font-weight:800;color:var(--blue)}
+.dlbox{margin:6px 0 12px;padding:10px 14px;border-radius:10px;background:#eef4ff;border:1px solid #c9dafc;font-size:.95em;line-height:1.7}
+.dlbox.late{background:#fff1f1;border-color:#f3b4b4;color:#8a1c1c}
+.peek.late{background:#fff1f1;border-color:#f3b4b4}
+/* ===== すっきり版 ===== */
+.acct{position:relative}
+.acctbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.92em;cursor:pointer;color:#1b2333}
+.acctbtn:hover{background:#f3f6fc}.acctbtn .caret{color:var(--sub);font-size:.8em}
+.acctmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:270px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(20,33,61,.14);padding:8px;z-index:50}
+.acctinfo{padding:8px 10px 10px;border-bottom:1px solid #edf0f5;margin-bottom:6px;font-size:.88em;line-height:1.7;color:var(--sub)}
+.acctinfo b{color:#1b2333;font-size:1.1em}
+.mi{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:9px;font-size:.92em;font-weight:600;color:#1b2333;cursor:pointer;text-decoration:none;font-family:inherit}
+.mi:hover{background:#f3f6fc}
+.whoami{max-width:860px;margin:0 auto 10px;display:block;background:transparent;border:0;padding:0 4px;font-size:.88em;color:var(--sub)}
+.whoami b{font-size:1em;color:#1b2333}
+.whoami a{margin-left:8px;color:var(--blue);font-weight:700;text-decoration:none}
+.qline2{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 0 10px}
+.qline2 h2{margin:0;font-size:1.3em}
+.qlinks{font-size:.9em;color:var(--sub)}
+.lnk{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;padding:0;font-size:1em;font-family:inherit}
+.lnk:hover{text-decoration:underline}.lnk.strong{color:#d6336c}
+.sep{margin:0 6px;color:#c3cad8}
+.qbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:0 0 12px;font-size:.95em;line-height:1.7}
+.qbox p{margin:6px 0}
+.coop{display:flex;flex-direction:column;gap:8px;margin:4px 2px 10px}.coop label{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}.coop input{width:18px;height:18px}
+
+#coopEmail{width:100%;max-width:440px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;margin-top:4px}
+
+.laterbar{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff7e6;border:1.5px solid #f5b94a;border-radius:14px;padding:14px 16px;margin:10px 0 14px}.laterbar span{font-size:14px;color:#5b4a1f}.laterform{background:#fff7e6;border:1.5px solid #f5b94a;border-radius:14px;padding:6px 14px 10px;margin:14px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="hrow">
+<div class="logo"><i></i><span id="appTitle"></span></div><div class="flow" id="flow"></div><div class="spacer"></div><div id="hright" class="row"></div>
+</div></div></header>
+<main><div class="wrap" id="view"></div></main>
+<div class="toast" id="toast"></div>
+<script>
+const MODE = /[?&]admin=1/.test(location.search) ? 'admin' : 'student';
+const Q = {"r4": {"title": "第4回　個別最適な学びの実現に向けて：自由進度学習", "long": true, "noPeek": true, "lead": "富山市立芝園小学校の自由進度学習（複線型授業）の実践動画を視聴して、次の問いについて自分の考えを書いてください。送信したあと、班で話し合ってから、3に加筆します。", "context": "早稲田大学の教職課程科目「教育とICT」第4回。テーマは「個別最適な学びの実現に向けて」。近年、小学校を中心に、自由進度学習（複線型授業）という、個別最適な学びと協働的な学びを組み合わせた授業方法が登場している。受講者は富山市立芝園小学校の自由進度学習の実践動画（約10分。子どもが自分で学習課題や進め方を決め、それぞれのペースで学ぶ様子）を視聴し、個人で8分考えて設問1・2を書き、その後班で10分話し合ってから設問3に加筆する。設問1は、なぜ自由進度学習が普及しつつあるのか。設問2は、「受験が控えている高校では合わない」という印象に対して、本当に高校では合わないのか、どんな場面や状況なら活用可能性があるのか。設問3は、班での話し合いを踏まえた加筆。受講者は教員志望の大学生（小・中・高の免許を目指す学生が混在）。", "parts": [{"key": "a", "label": "1", "short": "1. 普及しつつある理由", "required": true, "text": "なぜ、自由進度学習が普及しつつあると思うか？（必須）", "help": "実践動画で見た子どもたちや先生の様子、これまでの授業で学んだこと、自分の経験などを手がかりに書いてください。\n書いている途中の内容は、自動で下書き保存されます（教員だけが確認できます）。下書きは提出したことにはならないので、書き終えたら必ず「送信」を押してください。\n送信した回答は、ニックネームとともにほかの受講者にも共有されます（氏名・学籍番号は表示されません）。"}, {"key": "b", "label": "2", "short": "2. 高校での活用可能性", "required": true, "text": "自由進度学習に対して、「受験が控えている高校では合わない」という印象を持つ人もいますが、本当に高校では合わないのでしょうか？どんな場面や状況なら、活用可能性があるでしょうか？（必須）", "help": "「合う」「合わない」のどちらかに決めなくてもかまいません。具体的な教科・単元・場面を思い浮かべながら書いてみてください。"}, {"key": "c", "label": "3", "short": "3. 話し合いを踏まえた加筆", "required": false, "later": true, "text": "班での話し合いを踏まえて、加筆してください", "help": "班のメンバーの意見で印象に残ったこと、それを聞いて自分の考えがどう深まったか・変わったか（変わらなかったなら、その理由）を書いてください。", "laterTitle": "班で話し合ったら、3に加筆してください", "laterNote": "班での話し合いを踏まえて、3に加筆してください。1・2を書き直してもかまいません（最初に送信した内容も記録として残ります）。", "laterBtn": "話し合いを踏まえて加筆する"}], "stepLabel": "考えを書く", "deadline": "2026-12-16T23:59:59+09:00", "deadlineText": "12月16日（水）23:59"}};
+const APP_TITLE = 'みんなの意見AI';
+const SESSIONS = [{"q": "r2", "title": "第2回　広域交流型オンライン学習の授業見学・振り返り", "url": "https://jusdecerise.github.io/minna-iken-ai/", "parts": [{"key": "a", "label": "1", "text": "授業見学を通して気づいたこと・考えたこと（必須）"}, {"key": "b", "label": "2", "text": "授業に参加した子どもたちや先生方へのメッセージ（任意）"}, {"key": "c", "label": "3", "text": "広域交流型オンライン学習について質問したいこと（任意）"}]}, {"q": "r3", "title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "url": "https://jusdecerise.github.io/minna-iken-ai/report/", "parts": [{"key": "a", "label": "1", "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）"}, {"key": "b", "label": "2", "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）"}, {"key": "c", "label": "3", "text": "今日の授業の感想や、登壇者への質問（任意）"}]}, {"q": "r4", "title": "第4回　個別最適な学びの実現に向けて：自由進度学習", "url": "https://jusdecerise.github.io/minna-iken-ai/r4/", "parts": [{"key": "a", "label": "1", "text": "なぜ、自由進度学習が普及しつつあると思うか？（必須）"}, {"key": "b", "label": "2", "text": "自由進度学習に対して、「受験が控えている高校では合わない」という印象を持つ人もいますが、本当に高校では合わないのでしょうか？どんな場面や状況なら、活用可能性があるでしょうか？（必須）"}, {"key": "c", "label": "3", "text": "班での話し合いを踏まえて、加筆してください"}]}];
+const API_URL = "https://script.google.com/macros/s/AKfycbzsJutOhCxwJOFcD5yx67WAsxqfrIF73DTg1N8Yax8dOs-OfSnI5SJ9uEpP_7G1U7hp/exec";
+const QKEYS = Object.keys(Q);
+const NO_PEEK = QKEYS.some(q=>Q[q].noPeek);
+const pastDL = q => !!(Q[q] && Q[q].deadline && Date.now() > Date.parse(Q[q].deadline));
+const CAT_COLORS = ['#1857e0','#0aa5e8','#0f9d76','#7b4de0','#e8780a','#d6336c','#4a6a8a','#2f7d32'];
+const OTHER_COLOR = '#8a96ab';
+const STOP = new Set(['広域交流','オンライン','子ども','子供','地域','学び','感じ','見学','交流','ICT','学習','思う','考える','高校','生徒','自分','場合','必要','可能','活用','普及','授業','先生','教師','学校','理由','ため','こと','もの','よう','動画','実践','印象','受験']);
+const LS = (typeof LS_PREFIX!=='undefined' && LS_PREFIX) || 'mict_';
+
+const S = { viewPass:(function(){ try{ return sessionStorage.getItem((typeof LS_PREFIX!=='undefined'&&LS_PREFIX||'mict_')+'vp')||''; }catch(e){ return ''; } })(), sid:'', name:'', fac:'', nick:'', phase:'', mine:{}, view:'main', step:'', editing:{},
+  resQ:'', open:{}, openAll:true, res:null, resKey:'', part:'a', filter:'', search:'', sort:'rel', group:'read', catSig:{}, pass:'', ov:null };
+
+// ---------- 共通 ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function call(fn, ...args){
+  if (window.google && google.script && google.script.run)
+    return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e && e.message ? e : new Error(String(e))))[fn](...args));
+  return fetch(API_URL, { method:'POST', body: JSON.stringify({ fn, args }) })
+    .then(r => { if (!r.ok) throw new Error('通信エラー（'+r.status+'）。少し待ってもう一度お試しください'); return r.json(); })
+    .then(d => { if (!d.ok) throw new Error(d.error); return d.data; })
+    .catch(e => { throw (e instanceof Error ? e : new Error(String(e))); });
+}
+let toastT;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3200); }
+function ls(k,v){ k=LS+k; try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){return null;} }
+function errMsg(e){ return String(e && e.message || e).replace(/^Error:\s*/,'').replace(/^Exception:\s*/,''); }
+
+// ---------- ステップ表示 ----------
+function steps(){ const a=[]; QKEYS.forEach((q,i)=>{ const pre = QKEYS.length>1 ? Q[q].title+'：' : ''; if (Q[q].intro) a.push([q+'intro', pre+'見学の視点']); a.push([q+'form', pre+(Q[q].stepLabel||(Q[q].long?'レポートを書く':'振り返りを書く'))]); a.push([q+'res', pre+'みんなの結果']); }); return a; }
+function reachable(st){
+  const q = st.slice(0,2), i = QKEYS.indexOf(q);
+  const prevDone = i===0 || !!S.mine[QKEYS[i-1]];
+  if (S.guest) return st.endsWith('res');
+  if (st.endsWith('res') && Q[q].noPeek) return !!S.mine[q] || pastDL(q);  // 提出するまで（締切までは）結果は見られない
+  return prevDone;
+}
+function renderFlow(){
+  const box = $('flow'); if (!box) return;
+  if (MODE==='admin' || S.view==='login' || (S.guest && NO_PEEK)){ box.innerHTML=''; return; }
+  box.innerHTML = steps().map(([id,l],k)=>`${k?'<i>›</i>':''}<span class="${id===S.step&&S.view==='main'?'on':(reachable(id)?'ok':'')}" data-st="${reachable(id)?id:''}">${k+1}. ${esc(l)}</span>`).join('');
+  box.querySelectorAll('[data-st]').forEach(e=>{ if(e.dataset.st) e.onclick=()=>{ S.view='main'; S.step=e.dataset.st; S.filter=''; S.search=''; render(); }; });
+}
+
+// =====================================================
+// 結果ダッシュボード（学生・先生共通）
+// =====================================================
+function colorMap(part){ const m={}; part.categories.forEach((c,i)=>m[c.name]=c.name==='その他'?OTHER_COLOR:CAT_COLORS[i%CAT_COLORS.length]); return m; }
+function curPart(){ if(!S.res) return null; return S.res.parts.find(p=>p.key===S.part) || S.res.parts[0]; }
+
+function resultsShell(q, opts){
+  const qq = Q[q];
+  let links = [`<button class="lnk" id="showQ">問いを見る</button>`];
+  const lp = qq.parts.find(p=>p.later), mineQ = S.mine[q];
+  const needLater = lp && mineQ && !((mineQ.parts||[]).find(x=>x.key===lp.key)||{}).text;
+  if (opts.student && !S.guest) links.push(mineQ ? (pastDL(q) ? '' : (needLater ? '' : `<button class="lnk" id="editMine">${lp?'自分の回答を修正・加筆':'自分の回答を修正'}</button>`)) : `<button class="lnk strong" id="writeMine">${pastDL(q)?'遅延提出する':'自分の回答を書く'}</button>`);
+  let h = `<div class="qline2"><h2>${esc(qq.title)}</h2><div class="qlinks">${links.filter(Boolean).join('<span class="sep">・</span>')}</div></div>
+    ${opts.student && !S.guest && needLater && !pastDL(q) ? `<div class="laterbar"><div><b>${esc(lp.laterTitle||'話し合いのあとで、加筆してください')}</b><br><span>${esc(lp.laterNote||'')}</span></div><button class="btn" id="editMine">${esc(lp.laterBtn||'話し合いを踏まえて加筆する')}</button></div>` : ''}
+    <div class="qbox" id="qbox" hidden><p>${esc(qq.lead)}</p>${qq.parts.map(p=>`<p><b>${esc(p.label)}.</b> ${esc(p.text)}</p>`).join('')}</div>`;
+  if (qq.parts.length>1) h += `<div class="seg" id="seg">${qq.parts.map(p=>`<button data-part="${p.key}" class="${p.key===S.part?'on':''}">${esc(p.short||p.label)}</button>`).join('')}</div>`;
+  h += `<div class="dash" id="dash"><div class="panel"><p class="hint">読み込み中…</p></div><div class="panel"></div></div>
+    <div class="kw" id="kw"></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="ことばで検索（例：つながり、発表、地域、意見交換）" value="${esc(S.search)}">
+      <select id="sort" title="並べ替え">
+        <option value="rel">関連度順（代表的なものが上）</option><option value="new">新着順</option><option value="old">古い順</option>
+        <option value="long">長い順</option><option value="short">短い順</option>
+      </select>
+      <select id="group" title="表示のしかた"><option value="read">全文を読む</option><option value="cat">該当する語りだけ抜粋して読む</option></select>
+      <span class="cnt2" id="cnt"></span>
+    </div>
+    <div id="list"></div>`;
+  return h;
+}
+
+function bindShell(root, opts){
+  root.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{ S.part=b.dataset.part; S.filter=''; root.querySelectorAll('[data-part]').forEach(x=>x.classList.toggle('on',x===b)); drawData(opts); });
+  $('sort').value=S.sort; $('group').value=S.group;
+  $('sort').onchange=()=>{ S.sort=$('sort').value; drawList(opts); };
+  if ($('showQ')) $('showQ').onclick=()=>{ const b=$('qbox'); b.hidden=!b.hidden; $('showQ').textContent=b.hidden?'問いを見る':'問いを閉じる'; };
+  $('group').onchange=()=>{ S.group=$('group').value; drawList(opts); };
+  let t; $('q').oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ S.search=$('q').value.trim(); drawKw(); drawList(opts); },150); };
+  if ($('jumpMine')) $('jumpMine').onclick=()=>{ S.filter=''; S.search=''; $('q').value=''; drawData(opts); setTimeout(()=>{ const m=document.querySelector('.ans.me'); if(m) m.scrollIntoView({behavior:'smooth',block:'center'}); },50); };
+  if ($('editMine')) $('editMine').onclick=()=>{ S.editing[S.resQ]=true; S.step=S.resQ+'form'; render(); };
+  if ($('writeMine')) $('writeMine').onclick=()=>{ if(pastDL(S.resQ)){ S.lateOpen=S.lateOpen||{}; S.lateOpen[S.resQ]=true; } S.step=S.resQ+'form'; render(); window.scrollTo(0,0); };
+}
+
+function drawData(opts){ drawDash(opts); drawKw(); drawList(opts); }
+
+function drawDash(opts){
+  const part = curPart(); if (!part || !$('dash')) return;
+  const col = colorMap(part);
+  const pdef = (Q[S.res.q].parts.find(p=>p.key===part.key)||{});
+  if (pdef.ai===false){
+    $('dash').innerHTML = `<div class="panel" style="grid-column:1/-1"><h3>${esc(pdef.text)}</h3><div class="kpis"><div class="kpi"><b>${part.answers.length}</b><span>件のメッセージ</span></div></div><p class="hint" style="margin:0">この欄はAIによる分類をしていません。みんなのメッセージをそのまま読めます。</p></div>`;
+    return;
+  }
+  const n = part.answers.length;
+  let L = `<h3>どんな意見が多い？（AIが分類）</h3>
+    <div class="kpis"><div class="kpi"><b>${n}</b><span>人が回答</span></div>
+    <div class="kpi"><b>${part.categories.length}</b><span>カテゴリ</span></div>
+    ${part.unclassified?`<div class="kpi"><b style="color:var(--sub)">${part.unclassified}</b><span>AIが分類中</span></div>`:''}</div>`;
+  if (part.categories.length){
+    const tot = Math.max(1, part.categories.reduce((s,c)=>s+c.count,0));
+    L += `<div class="stack">${part.categories.map(c=>`<div data-cat="${esc(c.name)}" title="${esc(c.name)} ${c.count}件" style="width:${c.count/tot*100}%;background:${col[c.name]}"></div>`).join('')}</div>
+      <div class="legend">${part.categories.slice().sort((a,b)=>b.count-a.count).map(c=>`<button class="lg ${S.filter===c.name?'sel':''}" data-cat="${esc(c.name)}">
+        <span class="sw" style="background:${col[c.name]}"></span><span class="nm">${esc(c.name)}<small>${esc(c.description)}</small></span>
+        <span class="ct" style="color:${col[c.name]}">${c.count}</span><span class="pc">${Math.round(c.count/tot*100)}%</span></button>`).join('')}</div>
+      <p class="meta">${part.classifiedAt?`AI分類 ${esc(part.classifiedAt)} 更新　／　`:''}1つの回答に複数のタグが付くので、合計は回答数より多くなります。カテゴリを押すと、該当する語りの抜粋だけを表示します。</p>`;
+  } else {
+    L += `<p class="hint">回答が3件ほど集まると、AIが意見をカテゴリに分けて表示します。</p>`;
+  }
+  let R = `<h3>AIが読み取った全体の傾向</h3>`;
+  R += part.summary && part.summary.length ? `<ol class="sum">${part.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>` : `<p class="hint">回答が集まると、ここに全体の傾向が表示されます。</p>`;
+  if (opts.student && !S.guest && pdef.feat!==false){
+    const m = S.mine[S.resQ]; const x = m ? (m.parts.find(y=>y.key===part.key)||{}) : {};
+    if (!m) R += `<div class="feat"><h4>あなたの回答の特徴</h4><span class="hint">まだ回答していません。自分の回答を送ると、ここにAIが読み取った「あなたの回答の特徴」が表示されます。</span></div>`;
+    else R += `<div class="feat"><h4>あなたの回答の特徴　${tagsHtml(x.tags,col)}</h4>${x.feat?esc(x.feat):'<span class="hint">AIがあなたの回答を読んでいます。少し待つと表示されます。</span>'}</div>`;
+  }
+  $('dash').innerHTML = `<div class="panel">${L}</div><div class="panel">${R}</div>`;
+  $('dash').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{ S.filter = S.filter===b.dataset.cat?'':b.dataset.cat; drawDash(opts); drawList(opts); });
+}
+
+function words(text){ return (String(text||'').normalize('NFKC').match(/[一-龠々〆ヵヶ]{2,}|[ァ-ヴー]{3,}|[A-Za-z][A-Za-z0-9]+/g)||[]).filter(w=>!STOP.has(w)); }
+function drawKw(){
+  const part = curPart(); if (!part || !$('kw')) return;
+  const f = new Map(); part.answers.forEach(a=>new Set(words(a.text)).forEach(w=>f.set(w,(f.get(w)||0)+1)));
+  const top = [...f.entries()].filter(e=>e[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,16);
+  $('kw').innerHTML = top.length ? `<span class="lbl">よく出てくることば</span>` + top.map(([w,c])=>`<button data-w="${esc(w)}" class="${S.search===w?'on':''}">${esc(w)}<small>${c}</small></button>`).join('') : '';
+  $('kw').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ S.search = S.search===b.dataset.w ? '' : b.dataset.w; $('q').value=S.search; drawKw(); drawList(curOpts()); });
+}
+
+function hl(text){
+  let h = esc(text);
+  if (S.search){ const e = esc(S.search).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); h = h.replace(new RegExp(e,'gi'), m=>`<mark>${m}</mark>`); }
+  return h;
+}
+function uniqCats(tags){ return Array.from(new Set((tags||[]).map(t=>t.c))); }
+function tagsHtml(tags, col){ return uniqCats(tags).map(c=>`<span class="tag" style="background:${col[c]||OTHER_COLOR}">${esc(c)}</span>`).join(''); }
+// 抜粋が本文のどこにあるか（空白・改行の違いは無視して探す）
+function findQuote(text, q){
+  if (!q) return null;
+  const core = q.replace(/[…]+$/,'').trim(); if (core.length<4) return null;
+  const pat = core.split(/\s+/).join('').split('').map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s*');
+  try{ const m = new RegExp(pat).exec(text); return m ? [m.index, m.index+m[0].length] : null; }catch(e){ return null; }
+}
+function markedText(text, tags, col){
+  const rs = [];
+  (tags||[]).forEach(t=>{ const r=findQuote(text,t.q); if(r && !rs.some(x=>r[0]<x[1]&&x[0]<r[1])) rs.push([r[0],r[1],t.c]); });
+  rs.sort((x,y)=>x[0]-y[0]);
+  let h='', p=0;
+  rs.forEach(([s0,e0,c])=>{ h += hl(text.slice(p,s0)) + `<span class="qt" style="--qc:${col[c]||OTHER_COLOR}" title="${esc(c)}">${hl(text.slice(s0,e0))}</span>`; p=e0; });
+  return h + hl(text.slice(p));
+}
+function card(a, col){
+  const c0 = a.cat;
+  return `<div class="ans ${a.mine?'me':''}" style="border-left-color:${c0?(col[c0]||OTHER_COLOR):'var(--line)'}">
+    <div class="who">${a.mine?'<span class="me-badge">あなた</span>':''}${esc(a.nick)}
+    ${a.tags.length?tagsHtml(a.tags,col):'<span class="hint">（分類待ち）</span>'}<span class="len">${a.text.length}字</span></div>
+    ${foldable(a, markedText(a.text, a.tags, col), 'tx')}</div>`;
+}
+// 長い回答は折りたたんで表示（「全文を開く」で展開）
+const FOLD_AT = 700;
+function foldable(a, html, cls){
+  if (a.text.length <= FOLD_AT) return `<div class="${cls}">${html}</div>`;
+  const open = S.openAll || S.open[a.id] || (S.search && a.text.toLowerCase().includes(S.search.toLowerCase()));
+  return `<div class="${cls} ${open?'':'folded'}">${html}</div>
+    <button class="foldbtn" data-fold="${a.id}">${open?'▲ たたむ':'▼ 全文を開く（'+a.text.length+'字）'}</button>`;
+}
+// 全文を1列で読む行（左に名前とタグ、右に全文）
+function readRow(a, col, focus){
+  const tags = focus ? a.tags.filter(t=>t.c===focus).concat(a.tags.filter(t=>t.c!==focus)) : a.tags;
+  return `<div class="rrow ans ${a.mine?'me':''}">
+    <div class="rmeta">${a.mine?'<span class="me-badge">あなた</span>':''}<b>${esc(a.nick)}</b><span class="len">${a.text.length}字</span>
+      <div class="rtags">${a.tags.length?tagsHtml(tags,col):'<span class="hint">分類待ち</span>'}</div></div>
+    <div>${foldable(a, markedText(a.text, focus ? a.tags.filter(t=>t.c===focus) : a.tags, col), 'rtx')}</div></div>`;
+}
+// カテゴリに当たる語りの抜粋カード
+// 抜粋を1列で：左に名前とタグ、右に該当する語り
+function exRow(a, t, col){
+  const c = col[t.c]||OTHER_COLOR;
+  const q = t.q || (a.text.length>160 ? a.text.slice(0,160)+'…' : a.text);
+  const whole = t.q && a.text.replace(/\s+/g,'').length > t.q.replace(/\s+/g,'').length + 10;
+  return `<div class="rrow ans ${a.mine?'me':''}">
+    <div class="rmeta">${a.mine?'<span class="me-badge">あなた</span>':''}<b>${esc(a.nick)}</b>${(t.s||0)>=5?'<span class="rep">★ 代表的</span>':''}
+      <div class="rtags"><span class="tag" style="background:${c}">${esc(t.c)}</span>${uniqCats(a.tags).filter(x=>x!==t.c).map(x=>`<span class="tag sub" style="color:${col[x]||OTHER_COLOR};border-color:${col[x]||OTHER_COLOR}">${esc(x)}</span>`).join('')}</div></div>
+    <div><div class="rtx exq2" style="border-left-color:${c}">${hl(q)}</div>
+    ${whole?`<details class="whole"><summary>このレポートの全文を読む（${a.text.length}字）</summary><div class="rtx">${markedText(a.text,a.tags,col)}</div></details>`:''}</div></div>`;
+}
+function exCard(a, t, col){
+  const c = col[t.c]||OTHER_COLOR;
+  const q = t.q || (a.text.length>140 ? a.text.slice(0,140)+'…' : a.text);
+  const whole = t.q && a.text.replace(/\s+/g,'').length > t.q.replace(/\s+/g,'').length + 10;
+  return `<div class="ans ex ${a.mine?'me':''}" style="border-left-color:${c}">
+    <div class="who">${a.mine?'<span class="me-badge">あなた</span>':''}${esc(a.nick)}<span class="tag" style="background:${c}">${esc(t.c)}</span>
+    ${uniqCats(a.tags).filter(x=>x!==t.c).map(x=>`<span class="tag sub" style="color:${col[x]||OTHER_COLOR};border-color:${col[x]||OTHER_COLOR}">${esc(x)}</span>`).join('')}</div>
+    <div class="tx exq">${hl(q)}</div>${(t.s||0)>=5?'<div class="rep">★ 代表的な意見</div>':''}
+    ${whole?`<details class="whole"><summary>回答の全文を読む（${a.text.length}字）</summary><div class="tx">${markedText(a.text,a.tags,col)}</div></details>`:''}</div>`;
+}
+function drawList(opts){
+  const part = curPart(); if (!part || !$('list')) return;
+  const col = colorMap(part);
+  const order = {}; part.categories.forEach((c,i)=>order[c.name]=i);
+  const s = S.search.toLowerCase();
+  const hasCat = (a,c)=>a.tags.some(t=>t.c===c);
+  let list = part.answers.filter(a=>(!S.filter || hasCat(a,S.filter)) && (!s || a.text.toLowerCase().includes(s) || a.nick.toLowerCase().includes(s)));
+  const relOf = a => S.filter ? Math.max(0,...a.tags.filter(t=>t.c===S.filter).map(t=>t.s||3)) : Math.max(0,...a.tags.map(t=>t.s||3));
+  const by = { rel:(x,y)=>(relOf(y)-relOf(x))||(y.ts-x.ts), new:(x,y)=>y.ts-x.ts, old:(x,y)=>x.ts-y.ts, long:(x,y)=>y.text.length-x.text.length, short:(x,y)=>x.text.length-y.text.length,
+    cat:(x,y)=>((order[x.cat]??99)-(order[y.cat]??99))||(y.ts-x.ts) };
+  list.sort(by[S.sort]||by.new);
+  const cond = [S.filter?`「${S.filter}」`:'', S.search?`「${S.search}」を含む`:''].filter(Boolean).join('・');
+  $('cnt').innerHTML = `${list.length} / ${part.answers.length}件${cond?`（${esc(cond)}）<a href="#" id="clr">解除</a>`:''}`;
+  if ($('clr')) $('clr').onclick=e=>{ e.preventDefault(); S.filter=''; S.search=''; $('q').value=''; drawData(opts); };
+  if (!list.length){ $('list').innerHTML = `<div class="empty2">${part.answers.length?'条件に合う意見がありません':'まだ回答がありません'}</div>`; return; }
+  const exOf = (a,c)=>a.tags.filter(t=>t.c===c);
+  // タグごとの抜粋を並べ替え（関連度順なら、そのタグの関連度が高い順）
+  const exList = (items,c)=>{ const xs = items.flatMap(a=>exOf(a,c).map(t=>({a,t})));
+    if (S.sort==='rel') xs.sort((p,q)=>((q.t.s||3)-(p.t.s||3))||(q.a.ts-p.a.ts));
+    return xs.map(x=>exRow(x.a,x.t,col)).join(''); };
+  if (S.group!=='cat'){
+    // 全文を1列で：カテゴリを選んでいれば、その部分だけ色付けして全文を並べる
+    let xs = list;
+    if (S.filter && S.sort==='rel') xs = list.slice().sort((x,y)=>(Math.max(...exOf(y,S.filter).map(t=>t.s||3))-Math.max(...exOf(x,S.filter).map(t=>t.s||3)))||(y.ts-x.ts));
+    $('list').innerHTML = `<div class="rlist">${xs.map(a=>readRow(a,col,S.filter)).join('')}</div>`;
+  } else if (S.filter){
+    // カテゴリを選んだとき：その要素に当たる語りの抜粋を並べる
+    $('list').innerHTML = `<div class="rlist">${exList(list,S.filter)}</div>`;
+  } else if (S.group==='cat'){
+    const groups = part.categories.map(c=>c.name);
+    let h = groups.map(g=>{ const items=list.filter(a=>hasCat(a,g)); if(!items.length) return '';
+      return `<div class="grp"><h4><span class="dot" style="background:${col[g]||OTHER_COLOR}"></span>${esc(g)}<span class="hint">${items.length}件</span></h4>
+        <div class="rlist">${exList(items,g)}</div></div>`; }).join('');
+    const wait = list.filter(a=>!a.tags.length);
+    if (wait.length) h += `<div class="grp"><h4><span class="dot" style="background:var(--line)"></span>分類待ち<span class="hint">${wait.length}件</span></h4><div class="rlist">${wait.map(a=>readRow(a,col,'')).join('')}</div></div>`;
+    $('list').innerHTML = h;
+  } else {
+    $('list').innerHTML = `<div class="grid">${list.map(a=>card(a,col)).join('')}</div>`;
+  }
+}
+const _drawList = drawList;
+drawList = function(opts){ _drawList(opts); const oa=$('openAll'); if(oa) oa.parentElement.style.display = S.group==='cat'?'none':''; const l=$('list'); if(!l) return;
+  l.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>{ const id=b.dataset.fold; const was=S.openAll||S.open[id];
+    if (S.openAll){ S.openAll=false; if($('openAll')) $('openAll').checked=false; }
+    S.open[id]=!was; const y=b.getBoundingClientRect().top; drawList(opts);
+    if (was){ const nb=document.querySelector('[data-fold="'+id+'"]'); if(nb) nb.closest('.ans').scrollIntoView({block:'nearest'}); } }); };
+function curOpts(){ return { student: MODE!=='admin' }; }
+
+// =====================================================
+// 学生画面
+// =====================================================
+function studentInit(){
+  S.sid = ls('sid')||''; S.nick = ls('nick')||''; S.name = ls('name')||''; S.fac = ls('fac')||'';
+  if (!S.sid || !S.name || !S.fac){
+    if (/[?&]view=1/.test(location.search)) return NO_PEEK ? renderViewLogin() : startGuest();
+    renderLogin(); return;
+  }
+  S.guest = false;
+  startPolling();
+  refreshState(true);
+}
+// 名前を入れずに、みんなの回答だけを見る
+// ゲスト（閲覧用）の入口：締切前は閲覧用パスワード、締切後はそのまま見られる
+function renderViewLogin(){
+  const q = QKEYS[0];
+  if (pastDL(q)) return startGuest();
+  S.view='login'; renderHeaderRight(); renderFlow();
+  $('view').innerHTML = `<div class="card" style="max-width:520px;margin:0 auto"><h2>回答を見る（閲覧用）</h2>
+    <p class="hint">${esc(Q[q].title)} の回答を閲覧する画面です。提出締切（${esc(Q[q].deadlineText||'')}）までは、閲覧用パスワードが必要です。表示されるのはニックネームと回答だけです。</p>
+    <label class="f" for="vp">閲覧用パスワード</label><input type="password" id="vp" autocomplete="off">
+    <div class="row" style="margin-top:16px"><button class="btn" id="vgo">見る</button><button class="btn ghost" id="vback">もどる</button></div>
+    <div class="err" id="verr"></div></div>`;
+  const go = async ()=>{
+    const pass=$('vp').value; if(!pass){ $('verr').textContent='パスワードを入力してください'; return; }
+    $('vgo').disabled=true; $('vgo').innerHTML='<span class="spin"></span> 確認中';
+    try{ await call('getResults', q, '', '', pass); S.viewPass=pass; try{ sessionStorage.setItem(LS+'vp',pass); }catch(e){} startGuest(); }
+    catch(e){ $('verr').textContent=errMsg(e); $('vgo').disabled=false; $('vgo').textContent='見る'; }
+  };
+  $('vgo').onclick=go; $('vp').onkeydown=e=>{ if(e.key==='Enter') go(); };
+  $('vback').onclick=()=>{ if (S.sid && S.name) { S.view='main'; render(); } else renderLogin(); };
+}
+function startGuest(q){
+  S.guest = true; S.mine = {}; S.view = 'main';
+  S.step = (q || QKEYS[0]) + 'res';
+  startPolling(); render(); window.scrollTo(0,0);
+}
+function startPolling(){
+  if (window._polling) return;
+  window._polling = true;
+  setInterval(()=>refreshState(false), 15000 + Math.random()*6000);
+  setInterval(()=>{ if (S.resQ && S.view==='main') loadResults(S.resQ, false); }, 9000 + Math.random()*4000);
+  setInterval(()=>{ if (S.resQ && S.view==='main') kick(S.resQ); }, 20000 + Math.random()*10000);
+}
+
+function renderHeaderRight(){
+  if (MODE==='admin') return;
+  if (S.guest && S.view!=='login' && NO_PEEK){
+    $('hright').innerHTML = `<span class="chip" style="cursor:default">閲覧用</span>`;
+    return;
+  }
+  if (S.guest && S.view!=='login'){
+    $('hright').innerHTML = `<span class="chip" style="cursor:default">見るだけ</span><button class="chip on" id="btnJoin">回答を書く</button>`;
+    $('btnJoin').onclick = ()=>renderLogin(false, (S.resQ||QKEYS[0])+'form');
+    return;
+  }
+  if (!S.sid || S.view==='login'){ $('hright').innerHTML=''; return; }
+  // アカウントのメニュー（名前ボタン1つにまとめる）
+  $('hright').innerHTML = `<div class="acct"><button class="acctbtn" id="acctBtn" aria-haspopup="true">👤 ${esc(S.name)} <span class="caret">▾</span></button>
+    <div class="acctmenu" id="acctMenu" hidden>
+      <div class="acctinfo"><b>${esc(S.name)}</b> さん<br>学籍番号 ${esc(S.sid)}<br>表示名「${esc(S.nick||'匿名さん')}」</div>
+      <button class="mi" id="miMy">📚 これまでの回（マイページ）</button>
+      <button class="mi" id="miUser">🔁 別の人として入り直す・表示名の変更</button>
+      <a class="mi" href="${location.pathname}?admin=1">🔑 先生用画面</a>
+    </div></div>`;
+  const menu=$('acctMenu');
+  $('acctBtn').onclick=e=>{ e.stopPropagation(); menu.hidden=!menu.hidden; };
+  document.onclick=e=>{ if(menu && !menu.hidden && !menu.contains(e.target)) menu.hidden=true; };
+  $('miMy').onclick=()=>{ menu.hidden=true; S.view='mypage'; render(); window.scrollTo(0,0); };
+  $('miUser').onclick=()=>{ menu.hidden=true; renderLogin(true); };
+}
+
+function renderLogin(change, after){
+  S.view='login'; S.after = after || S.after || ''; renderHeaderRight(); renderFlow();
+  $('view').innerHTML = `<div class="card" style="max-width:560px;margin:0 auto">
+    <div class="loginhead"><h2>はじめに</h2><span class="row" style="gap:6px">${NO_PEEK?'<a class="teacherbtn" href="#" id="viewBtn">回答を見る（閲覧用）</a>':''}<a class="teacherbtn" href="${location.pathname}?admin=1">先生用画面へ →</a></span></div>
+    <p class="hint">${QKEYS.some(q=>Q[q].long)?'レポートを書いて提出する → みんなのレポートとAIの分析を見る':'見学の視点を確認する → 振り返りを書く → みんなの意見とAIの分析を見る'}、と進みます。<br>
+    あとで見直すときは、同じ<b>学籍番号と氏名</b>で入れば、自分の回答と結果をもう一度見られます。</p>
+    <label class="f" for="fac">学部 <span style="color:var(--accent)">（必須）</span></label>
+    <input type="text" id="fac" maxlength="40" value="${esc(S.fac||'')}" placeholder="例：教育学部">
+    <label class="f" for="sid">学籍番号 <span style="color:var(--accent)">（必須）</span></label>
+    <input type="text" id="sid" inputmode="latin" autocomplete="off" value="${esc(S.sid)}" placeholder="例：25A1234">
+    <label class="f" for="nm">氏名 <span style="color:var(--accent)">（必須）</span></label>
+    <input type="text" id="nm" maxlength="40" autocomplete="name" value="${esc(S.name)}" placeholder="例：早稲田 花子">
+    <p class="hint" style="margin:4px 0 0">学部・学籍番号・氏名は先生だけが見られます。ほかの学生には表示されません。</p>
+    <label class="f" for="nick">表示されるニックネーム <span class="hint">（任意・20字まで）</span></label>
+    <input type="text" id="nick" maxlength="20" value="${esc(S.nick)}" placeholder="空欄なら「匿名さん」と表示">
+    <p class="hint" style="margin:4px 0 0">みんなの意見の一覧には、このニックネームが表示されます（本名は表示されません）。2回目以降に入るときは、空欄なら前回のニックネームを引き継ぎます。</p>
+    <div class="row" style="margin-top:20px"><button class="btn" id="go">${change?'変更する':'はじめる'}</button>
+    ${change?'<button class="btn ghost" id="cancel">もどる</button>':''}</div>
+    <div class="err" id="err"></div>
+    ${(change||NO_PEEK)?'':`<div class="guestbox"><p>まず、ほかの人の回答を読んでみたい人は</p>
+      <button class="btn ghost" id="guest">名前を入れずに、みんなの回答だけ見る →</button>
+      <p class="hint" style="margin:6px 0 0">見るだけのときは、ニックネームと回答だけが表示されます。書きたくなったら、いつでも右上の「回答を書く」からこの画面にもどれます。</p></div>`}</div>`;
+  $('go').onclick = async ()=>{
+    const sid = $('sid').value.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\s+/g,'').toUpperCase();
+    const fac = $('fac').value.trim().slice(0,40), nm = $('nm').value.trim().slice(0,40);
+    if (!fac){ $('err').textContent='学部を入力してください'; return; }
+    if (!/^[A-Z0-9\-_]{2,20}$/.test(sid)){ $('err').textContent='学籍番号を半角英数字で入力してください'; return; }
+    if (!nm){ $('err').textContent='氏名を入力してください'; return; }
+    $('go').disabled=true; $('go').innerHTML='<span class="spin"></span> 確認中';
+    let st;
+    try{ st = await call('login', {sid, name:nm}); }
+    catch(e){ $('err').textContent=errMsg(e); $('go').disabled=false; $('go').textContent=change?'変更する':'はじめる'; return; }
+    let nick = $('nick').value.trim().slice(0,20);
+    if (!nick && st.profile && st.profile.nick) nick = st.profile.nick;
+    const changed = sid!==S.sid;
+    S.sid=sid; S.name=nm; S.fac=fac; S.nick=nick;
+    ls('sid',sid); ls('nick',nick); ls('name',nm); ls('fac',fac);
+    S.mine = st.mine || {}; S.phase = st.phase;
+    if (changed){ S.step=''; S.resQ=''; S.res=null; S.resKey=''; }
+    if (S.after){ S.step = S.after; S.after=''; }
+    S.guest = false;
+    if (st.profile) toast('おかえりなさい。前回の回答を読み込みました');
+    S.view='main';
+    if (!window._polling) studentInit(); else render();
+  };
+  if ($('cancel')) $('cancel').onclick=()=>{ S.view='main'; render(); };
+  if ($('viewBtn')) $('viewBtn').onclick=e=>{ e.preventDefault(); renderViewLogin(); };
+  if ($('guest')) $('guest').onclick=()=>startGuest(S.after ? S.after.slice(0,2) : '');
+}
+
+let kicking=false;
+async function kick(q){
+  if (kicking) return; kicking=true;
+  try{ await call('kickClassify', q); if (S.resQ===q) loadResults(q,false); }catch(e){}
+  kicking=false;
+}
+
+async function refreshState(force){
+  if (!S.sid || S.view==='login' || S.guest) return;
+  try{
+    const st = await call('getState', S.sid, S.name);
+    S.mine = st.mine || {}; S.phase = st.phase;
+    if (force) render(); else { renderFlow(); }
+  }catch(e){ if (force) $('view').innerHTML = `<div class="card"><p class="err">${esc(errMsg(e))}</p><button class="btn ghost" onclick="renderLogin(true)">入り直す</button></div>`; }
+}
+
+function render(){
+  renderHeaderRight();
+  if (S.view==='mypage'){ renderFlow(); return renderMyPage(); }
+  let st = S.step;
+  if (S.guest){
+    if (!st || !st.endsWith('res')) return renderLogin(false, st || (QKEYS[0]+'form'));
+  } else if (!st || !reachable(st)){
+    const nq = QKEYS.find(q=>!S.mine[q]);
+    st = nq ? nq+(Q[nq].intro?'intro':'form') : QKEYS[QKEYS.length-1]+'res';
+  }
+  const q = st.slice(0,2);
+  if (st.endsWith('res') && S.editing[q] && !pastDL(q)) st = q+'form';
+  if (st.endsWith('form') && S.mine[q] && pastDL(q)) st = q+'res';  // 締切後は修正できない
+  S.step = st; renderFlow();
+  if (st.endsWith('intro')){ S.resQ=''; return renderIntro(q); }
+  if (st.endsWith('form')){ S.resQ=''; return renderForm(q); }
+  if (S.resQ!==q){ S.res=null; S.resKey=''; S.part=Q[q].parts[0].key; S.filter=''; S.search=''; }
+  S.resQ = q;
+  const opts = { student:true };
+  const i = QKEYS.indexOf(q), next = QKEYS[i+1];
+  const peekNote = (S.guest && NO_PEEK) ? `<div class="peek">閲覧用の画面です。表示されるのはニックネームと回答だけです。</div>` : S.guest ? `<div class="peek">いまは「見るだけ」です。自分も書きたくなったら、学部・学籍番号・氏名を入れて回答できます。<button class="btn sm" id="peekWrite">回答を書く</button></div>`
+    : (!S.mine[q] && pastDL(q)) ? `<div class="peek late">まだ提出していません。提出締切（${esc(Q[q].deadlineText||'')}）を過ぎているため、これから出す場合は<b>遅延提出（減点の対象）</b>になります。<button class="btn sm" id="peekWrite">遅延提出する</button></div>`
+    : !S.mine[q] ? `<div class="peek">まだ回答していません。みんなの回答を読んでから書いてもOKです。<button class="btn sm" id="peekWrite">自分の回答を書く</button></div>`
+    : (pastDL(q) ? `<div class="peek">提出締切（${esc(Q[q].deadlineText||'')}）を過ぎたため、提出したレポートは修正できません。${S.mine[q].late?'（遅延提出として受け付けました）':''}</div>` : '');
+  $('view').innerHTML = peekNote + whoBox('res') + resultsShell(q, opts) + (next && !S.mine[next] ? `<div class="center" style="margin-top:24px"><button class="btn" id="nextQ">${esc(Q[next].title)}へ進む →</button></div>` : '');
+  if ($('peekWrite')) $('peekWrite').onclick=()=>{ if(pastDL(q)){ S.lateOpen=S.lateOpen||{}; S.lateOpen[q]=true; } S.step=q+'form'; render(); window.scrollTo(0,0); };
+  if ($('nextQ')) $('nextQ').onclick=()=>{ S.step=next+'form'; render(); window.scrollTo(0,0); };
+  bindShell($('view'), opts);
+  if (S.res && S.res.q===q) drawData(opts);
+  loadResults(q, true);
+}
+
+function renderIntro(q){
+  const qq = Q[q];
+  let h = `<div class="card" style="max-width:860px;margin:0 auto"><h2>${esc(qq.title)}</h2><p class="lead">${esc(qq.intro)}</p>
+    <h3 style="margin:18px 0 8px">授業見学の視点</h3><p class="hint" style="margin-top:0">以下のような視点を意識しながら、授業を見学してみましょう。</p>`;
+  (qq.viewpoints||[]).forEach(v=>{ h += `<div class="formq"><span class="lb">●</span>${esc(v[0])}<div style="font-weight:600;margin-top:2px">${esc(v[1])}</div></div>`; });
+  h += `<div class="center" style="margin-top:22px"><button class="btn" id="toForm">見学が終わったら：振り返りを書く →</button>
+    <button class="btn ghost" id="peekI">回答せずに、みんなの回答を見る</button></div></div>`;
+  $('view').innerHTML = h;
+  $('toForm').onclick=()=>{ S.step=q+'form'; render(); window.scrollTo(0,0); };
+  $('peekI').onclick=()=>{ S.step=q+'res'; render(); window.scrollTo(0,0); };
+}
+
+// ログイン中の人と、記録される名前をはっきり見せる
+function whoBox(kind){
+  if (!S.sid || S.guest || kind!=='form') return '';
+  return `<div class="whoami">✍️ <b>${esc(S.name)}</b> さん（学籍番号 ${esc(S.sid)}）として記録されます。<a href="#" onclick="renderLogin(true);return false">別の人の場合はこちら</a></div>`;
+}
+function renderForm(q){
+  const qq = Q[q], old = S.mine[q];
+  const past = pastDL(q), late = past && !old;
+  S.lateOpen = S.lateOpen || {};
+  if (late && !S.lateOpen[q]){
+    // 締切後・未提出：遅延提出するか、みんなの意見を見るかを選ぶ
+    $('view').innerHTML = whoBox('form') + `<div class="card" style="max-width:860px;margin:0 auto"><h2>${esc(qq.title)}</h2>
+      <div class="dlbox late"><b>提出締切（${esc(qq.deadlineText||'')}）を過ぎました。</b><br>
+      これから提出する場合は<b>遅延提出</b>になり、<b>減点の対象</b>になります。遅延提出したレポートは、提出後に修正できません。</div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="goLate">遅延提出する</button><button class="btn ghost" id="seeOthers">他の人の意見を見る</button></div></div>`;
+    $('goLate').onclick=()=>{ S.lateOpen[q]=true; renderForm(q); window.scrollTo(0,0); };
+    $('seeOthers').onclick=()=>{ S.step=q+'res'; render(); window.scrollTo(0,0); };
+    return;
+  }
+  const dl = qq.deadline ? (late ? `<div class="dlbox late"><b>遅延提出</b>：提出締切（${esc(qq.deadlineText||'')}）を過ぎているため、<b>減点の対象</b>になります。提出後は修正できません。</div>`
+    : `<div class="dlbox">提出締切：<b>${esc(qq.deadlineText||'')}</b>　締切までは何度でも修正できます。締切を過ぎると修正できなくなります。</div>`) : '';
+  let h = whoBox('form') + `<div class="card ${qq.long?'longform':''}" style="max-width:860px;margin:0 auto"><h2>${esc(qq.title)}</h2>${dl}<p class="lead">${esc(qq.lead)}</p><form data-q="${q}" onsubmit="return false">`;
+  const laterOn = !!old;
+  if (laterOn && qq.parts.some(p=>p.later)) h += `<div class="dlbox">${esc(qq.parts.find(p=>p.later).laterNote||'')}</div>`;
+  qq.parts.forEach(p=>{
+    if (p.later && !laterOn) return;
+    const draft = ls('draft_'+S.sid+'_'+q+p.key);
+    const val = draft!=null ? draft : (old ? (old.parts.find(x=>x.key===p.key)||{}).text||'' : '');
+    h += `${p.later?'<div class="laterform">':''}<div class="formq">${p.label?`<span class="lb">${esc(p.label)}.</span>`:''}${esc(p.text)}</div>
+      ${p.help?`<p class="hint" style="white-space:pre-wrap;margin:4px 2px 8px">${esc(p.help)}</p>`:''}
+      <textarea id="t_${p.key}" data-k="${p.key}" placeholder="${p.later?'ここに書き足してください':(p.required===false?'（任意）':'ここに書いてください')}">${esc(val)}</textarea>
+      <div class="cnt"><span id="c_${p.key}">${val.length}</span> 字</div>${p.later?'</div>':''}`;
+  });
+  if (qq.coop){
+    const cv = ls('draft_'+S.sid+'_'+q+'coop') || (old && old.coop==='はい' ? 'yes' : old && old.coop==='いいえ' ? 'no' : '');
+    const ev = ls('draft_'+S.sid+'_'+q+'email') || (old && old.email) || '';
+    h += `<div class="formq"><span class="lb">${esc(qq.coop.label)}.</span>${esc(qq.coop.text)}</div>
+      <p class="hint" style="margin:4px 2px 8px">${esc(qq.coop.help)}</p>
+      <div class="coop"><label><input type="radio" name="coop" value="yes" ${cv==='yes'?'checked':''}> ${esc(qq.coop.yes)}</label>
+      <label><input type="radio" name="coop" value="no" ${cv==='no'?'checked':''}> ${esc(qq.coop.no)}</label></div>
+      <div id="emailRow" style="${cv==='yes'?'':'display:none'}"><label class="f" for="coopEmail">連絡先のメールアドレス</label>
+      <input type="email" id="coopEmail" value="${esc(ev)}" placeholder="例：xxxx@akane.waseda.jp" autocomplete="email"></div>`;
+  }
+  h += `<p class="hint">送信すると、みんなの意見とAIによる分析が見られます。${past?'':(qq.deadline?'締切までは、送信後も修正できます。':'送信後も修正・加筆できます。')}${qq.parts.some(p=>p.ai===false)?'<br>2のメッセージは、授業関係者に共有する場合があります。':''}</p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="send">${late?'遅延提出する':(old?(qq.parts.some(p=>p.later)?'加筆・修正して送信':'修正して送信'):'送信してみんなの意見を見る')}</button>
+    ${qq.noPeek?'':'<button class="btn ghost" id="peek" type="button">回答せずに、みんなの回答を見る</button>'}
+    ${qq.intro?'<button class="btn ghost" id="backIntro" type="button">見学の視点にもどる</button>':''}
+    ${old?'<button class="btn ghost" id="cancel" type="button">修正をやめる</button>':''}</div><div class="err" id="err"></div><p class="hint" id="draftStat" style="margin-top:6px"></p></form></div>`;
+  $('view').innerHTML = h;
+  { const lt = qq.parts.find(p=>p.later); if (lt && laterOn && $('t_'+lt.key) && !$('t_'+lt.key).value){ setTimeout(()=>{ $('t_'+lt.key).scrollIntoView({block:'center'}); $('t_'+lt.key).focus(); }, 50); } }
+  // 書いている途中の内容を、少し時間をおいてサーバーにも下書き保存する
+  let dTimer=null, dLast='';
+  const draftNow=()=>{ clearTimeout(dTimer); dTimer=null;
+    const v={}; qq.parts.forEach(p=>{ const el=$('t_'+p.key); v[p.key]=el?el.value:''; });
+    const sig=JSON.stringify(v); if (sig===dLast || !sig.replace(/[{}":,abc]/g,'').trim()) return; dLast=sig;
+    call('saveDraft', Object.assign({sid:S.sid, nick:S.nick, name:S.name, fac:S.fac, q}, v))
+      .then(r=>{ if (r && r.saved && $('draftStat')) $('draftStat').textContent='下書きを自動保存しました（'+r.ts+'）'; }).catch(()=>{ dLast=''; });
+  };
+  const draftSoon=()=>{ clearTimeout(dTimer); dTimer=setTimeout(draftNow, 20000); };
+  if (!(S.guest||MODE==='admin')){
+    window.__draftNow = draftNow;
+    if (!window.__draftHook){ window.__draftHook=true; document.addEventListener('visibilitychange',()=>{ if (document.visibilityState==='hidden' && window.__draftNow) window.__draftNow(); }); }
+  }
+  document.querySelectorAll('textarea').forEach(t=>t.oninput=()=>{ $('c_'+t.dataset.k).textContent=t.value.length; ls('draft_'+S.sid+'_'+q+t.dataset.k, t.value); if(!(S.guest||MODE==='admin')) draftSoon(); });
+  document.querySelectorAll('input[name=coop]').forEach(r=>r.onchange=()=>{ ls('draft_'+S.sid+'_'+q+'coop', r.value); $('emailRow').style.display = r.value==='yes'?'':'none'; });
+  if ($('coopEmail')) $('coopEmail').oninput=()=>ls('draft_'+S.sid+'_'+q+'email', $('coopEmail').value);
+  if ($('peek')) $('peek').onclick=()=>{ S.editing[q]=false; S.step=q+'res'; render(); window.scrollTo(0,0); };
+  if ($('backIntro')) $('backIntro').onclick=()=>{ S.step=q+'intro'; render(); window.scrollTo(0,0); };
+  if ($('cancel')) $('cancel').onclick=()=>{ qq.parts.forEach(p=>ls('draft_'+S.sid+'_'+q+p.key,null)); S.editing[q]=false; S.step=q+'res'; render(); };
+  $('send').onclick = async ()=>{
+    const v = {}; qq.parts.forEach(p=>v[p.key]=(($('t_'+p.key)||{}).value||''));
+    const miss = qq.parts.filter(p=>p.required!==false && !v[p.key].trim());
+    if (miss.length){ $('err').textContent='必須の欄（'+miss.map(p=>p.label).join('・')+'）に記入してください'; return; }
+    if (qq.coop){
+      const c = (document.querySelector('input[name=coop]:checked')||{}).value||'';
+      if (!c){ $('err').textContent=qq.coop.label+'の「はい」「いいえ」を選んでください'; return; }
+      v.coop = c; v.email = c==='yes' ? ($('coopEmail').value||'').trim() : '';
+      if (c==='yes' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)){ $('err').textContent=qq.coop.label+'で「はい」を選んだ場合は、連絡先のメールアドレスを書いてください'; return; }
+    }
+    $('send').disabled=true; $('send').innerHTML='<span class="spin"></span> 送信中';
+    try{
+      const st = await call('submitAnswer', Object.assign({sid:S.sid, nick:S.nick, name:S.name, fac:S.fac, q, late}, v));
+      S.mine = st.mine; S.phase = st.phase; S.editing[q]=false; S.step = q+'res';
+      qq.parts.forEach(p=>ls('draft_'+S.sid+'_'+q+p.key,null)); ls('draft_'+S.sid+'_'+q+'coop',null); ls('draft_'+S.sid+'_'+q+'email',null);
+      toast('送信しました。AIがあなたの回答を読んでいます…'); render(); window.scrollTo(0,0); kick(q);
+    }catch(e){ $('err').textContent=errMsg(e); $('send').disabled=false; $('send').textContent='送信する'; }
+  };
+}
+
+async function loadResults(q, show){
+  try{
+    const [r, st] = S.guest ? [await call('getResults', q, '', '', S.viewPass||''), {mine:{}}] : await Promise.all([call('getResults', q, S.sid, S.name), call('getState', S.sid, S.name)]);
+    S.mine = st.mine || S.mine;
+    if (S.resQ!==q || S.view!=='main') return;
+    const key = JSON.stringify(r) + JSON.stringify(S.mine[q]||{});
+    if (key===S.resKey && !show) return;
+    const sig = r.parts.map(p=>p.categories.map(c=>c.name).join('|')).join('#');
+    if (S.catSig[q] && S.catSig[q]!==sig && r.parts.some(p=>p.categories.length)) toast('回答が増えたので、AIが分類を整理し直しました');
+    S.catSig[q] = sig;
+    if (S.filter && !r.parts.some(p=>p.categories.some(c=>c.name===S.filter))) S.filter='';
+    S.resKey = key; S.res = r; drawData({student:true});
+  }catch(e){ const b=$('list'); if (b && show) b.innerHTML = `<p class="err">${esc(errMsg(e))}</p>`; }
+}
+
+function renderMyPage(){
+  // これまでの回の一覧（自分の回答と、その回のページへのリンク）
+  const list = (typeof SESSIONS!=='undefined' && SESSIONS.length) ? SESSIONS
+    : QKEYS.map(q=>({q, title:Q[q].title, url:location.pathname, parts:Q[q].parts}));
+  let h = `<div class="card"><h2>マイページ</h2><p class="hint">これまでの回の、あなたの回答と「あなたの回答の特徴」の一覧です。各回のページから、みんなの回答も見られます。</p>
+    <p class="meta">学部：${esc(S.fac)}　／　学籍番号：${esc(S.sid)}　／　氏名：${esc(S.name)}　／　ニックネーム：${esc(S.nick||'匿名さん')}</p></div>`;
+  list.forEach(se=>{
+    const m=S.mine[se.q], here = !!Q[se.q];
+    h += `<div class="card sess"><div class="sesshead"><h2>${esc(se.title)}</h2>
+      ${m?'<span class="tag" style="background:#0f9d76">提出済み</span>':'<span class="tag" style="background:#8a96ab">未回答</span>'}
+      ${here?'<span class="hint">（いま開いている回）</span>':`<a class="btn sm" href="${esc(se.url)}">この回のページへ →</a>`}</div>`;
+    if (!m){ h += `<p class="hint">この回はまだ回答していません。</p></div>`; return; }
+    h += `<details class="mydet" ${here?'open':''}><summary>自分の回答と「あなたの回答の特徴」を見る</summary>`;
+    se.parts.forEach(p=>{ const x=m.parts.find(y=>y.key===p.key)||{}; if(!x.text) return;
+      h += `<div class="formq">${p.label?`<span class="lb">${esc(p.label)}</span>`:''}${esc(p.text)}</div><div class="mine">${esc(x.text)}</div>
+        ${(x.tags||[]).length?`<p style="margin:6px 0">AIのタグ：${uniqCats(x.tags).map(c=>`<span class="tag" style="background:var(--blue)">${esc(c)}</span>`).join(' ')}</p>`:''}
+        ${x.feat?`<div class="feat"><h4>あなたの回答の特徴</h4>${esc(x.feat)}</div>`:''}`; });
+    h += `</details><p class="meta">最終送信 ${esc(m.ts)}（送信回数 ${m.cnt}回）</p></div>`;
+  });
+  h += `<button class="btn ghost" id="backMain">もどる</button>`;
+  $('view').innerHTML = h;
+  $('backMain').onclick=()=>{ S.view='main'; render(); };
+}
+
+// =====================================================
+// 先生画面
+// =====================================================
+let autoRunning=false;
+function adminInit(){
+  $('hright').innerHTML = `<span class="chip" style="cursor:default">先生用</span>`;
+  S.pass = sessionStorage.getItem(LS+'pass')||'';
+  if (!S.pass) return adminLogin();
+  S.resQ = QKEYS[0]; S.part = Q[S.resQ].parts[0].key;
+  adminLoad(true);
+  setInterval(()=>adminLoad(false), 12000);
+  setInterval(adminAuto, 15000);
+}
+function adminLogin(msg){
+  $('view').innerHTML = `<div class="card" style="max-width:480px;margin:0 auto"><h2>先生用画面</h2>
+    <label class="f" for="pw">パスワード</label><input type="password" id="pw">
+    <div class="row" style="margin-top:16px"><button class="btn" id="go">入る</button></div><div class="err">${esc(msg||'')}</div></div>`;
+  $('go').onclick=()=>{ S.pass=$('pw').value; sessionStorage.setItem(LS+'pass',S.pass); adminInit(); };
+  $('pw').onkeydown=e=>{ if(e.key==='Enter') $('go').click(); };
+}
+async function adminLoad(first){
+  try{
+    S.ov = await call('adminGetOverview', S.pass);
+    if (first || !$('adm')) adminRender(); else adminUpdate();
+    adminLoadRes();
+  }catch(e){
+    if (/パスワード/.test(errMsg(e))){ sessionStorage.removeItem(LS+'pass'); S.pass=''; adminLogin(errMsg(e)); }
+    else toast(errMsg(e));
+  }
+}
+function adminRender(){
+  $('view').innerHTML = `<div id="adm">
+  <div class="dash" style="margin-top:0">
+    <div class="panel"><h3>回答状況</h3><div id="stats"></div>
+      <p class="meta" style="margin-top:10px">学生用URL：<a href="${esc(location.origin+location.pathname)}" target="_blank">${esc(location.origin+location.pathname)}</a><br>
+      <a href="${esc(S.ov.sheetUrl)}" target="_blank">スプレッドシートを開く</a>　／　モデル：${esc(S.ov.model)}</p></div>
+    <div class="panel"><h3>AI分類</h3>
+      <p class="hint" style="margin-top:0">学生が回答・閲覧するたびに自動で分類が進みます。カテゴリは回答数の節目（40名なら6・14・24・34件）で整理し直します。</p>
+      <div class="row"><label class="row" style="gap:6px;font-weight:800"><input type="checkbox" id="auto" checked style="width:20px;height:20px"> この画面からも自動分類</label>
+        <button class="btn sm" id="clsNew">未分類を分類</button><button class="btn sm ghost" id="clsFull">全員分で作り直す</button></div>
+      <div class="busy" id="busy" style="display:none"></div>
+      <p class="meta" id="aiInfo"></p><div class="log" id="log">（ログ）</div></div>
+  </div>
+  <div class="row" style="margin:6px 0 10px"><button class="chip" id="proj">大きく表示（投影用）</button></div>
+  <div id="resWrap"></div></div>`;
+  $('clsNew').onclick=()=>adminClassify('auto',true);
+  $('clsFull').onclick=()=>{ if(confirm('カテゴリを全回答から作り直します。学生の画面の分類も変わります。よろしいですか？')) adminClassify('full',true); };
+  $('proj').onclick=()=>{ document.body.classList.toggle('proj'); $('proj').classList.toggle('on'); };
+  $('resWrap').innerHTML = resultsShell(S.resQ, {student:false});
+  bindShell($('resWrap'), {student:false});
+  adminUpdate();
+}
+function adminUpdate(){
+  const ov = S.ov;
+  $('stats').innerHTML = QKEYS.map(q=>{ const s=ov.stats[q];
+    return `<div class="kpis"><div class="kpi"><b>${s.submitted}</b><span>${esc(Q[q].title)} 回答数</span></div></div>
+      <div class="hint">${s.parts.map(p=>`${esc(p.label)} カテゴリ${p.categories}個／AI処理待ち${p.unclassified}件${p.at?'（'+p.at+' 更新）':''}`).join('<br>')}</div>`; }).join('');
+  $('aiInfo').textContent = ov.hasKey ? '' : '⚠ Claude APIキーが未設定です。スプレッドシートのメニュー「みんなの意見AI → 初期設定」で設定してください。';
+}
+function addLog(t){ const l=$('log'); if(!l) return; const time=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+  l.textContent = time+'　'+t+'\n'+(l.textContent==='（ログ）'?'':l.textContent); }
+async function adminClassify(mode, manual){
+  if (autoRunning){
+    if (!manual) return;
+    toast('自動分類が終わりしだい開始します'); 
+    while (autoRunning) await new Promise(r=>setTimeout(r,1000));
+  }
+  autoRunning=true;
+  // 分類中であることを画面に出し続ける（経過秒つき）
+  const t0 = Date.now(); let busyLbl = '';
+  const showBusy = ()=>{ const b=$('busy'); if(!b) return; b.style.display='block'; b.innerHTML=`<span class="spin"></span> ${esc(busyLbl)}　${Math.round((Date.now()-t0)/1000)}秒経過${mode==='full'?'（全員分の作り直しは2〜4分かかります。この画面を閉じずにお待ちください）':''}`; };
+  const tm = manual ? setInterval(showBusy, 1000) : null;
+  if (manual) addLog(mode==='full' ? '全員分の作り直しを開始しました' : '未分類の分類を開始しました');
+  for (const q of QKEYS){
+    if (mode==='auto' && !manual && !S.ov.stats[q].parts.some(p=>p.unclassified>0)) continue;
+    for (const p of Q[q].parts.filter(p=>p.ai!==false)){
+      busyLbl = 'AIが分類中：' + (p.short||p.label); if (manual) showBusy();
+      try{ const r = await call('adminClassify', S.pass, q, mode, p.key); r.log.forEach(addLog); S.ov=r.overview; adminUpdate(); adminLoadRes(); }
+      catch(e){ addLog('エラー（'+(p.short||p.label)+'）：'+errMsg(e)); }
+    }
+  }
+  if (tm){ clearInterval(tm); const b=$('busy'); if(b) b.style.display='none'; addLog('完了しました（'+Math.round((Date.now()-t0)/1000)+'秒）'); }
+  autoRunning=false;
+}
+function adminAuto(){ if (S.ov && $('auto') && $('auto').checked) adminClassify('auto',false); }
+async function adminLoadRes(){
+  try{
+    const r = await call('adminGetResults', S.pass, S.resQ);
+    const key = JSON.stringify(r); if (key===S.resKey) return; S.resKey=key; S.res=r;
+    if (S.filter && !r.parts.some(p=>p.categories.some(c=>c.name===S.filter))) S.filter='';
+    drawData({student:false});
+  }catch(e){ toast(errMsg(e)); }
+}
+
+// ---------- 起動 ----------
+$('appTitle').textContent = APP_TITLE + (MODE==='admin'?'（先生用）':'');
+if (MODE==='admin') adminInit(); else studentInit();
+
+</script>
+</body>
+</html>
