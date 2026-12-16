@@ -235,6 +235,8 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 .coop{display:flex;flex-direction:column;gap:8px;margin:4px 2px 10px}.coop label{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}.coop input{width:18px;height:18px}
 
 #coopEmail{width:100%;max-width:440px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;margin-top:4px}
+
+.laterbar{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff7e6;border:1.5px solid #f5b94a;border-radius:14px;padding:14px 16px;margin:10px 0 14px}.laterbar span{font-size:14px;color:#5b4a1f}.laterform{background:#fff7e6;border:1.5px solid #f5b94a;border-radius:14px;padding:6px 14px 10px;margin:14px 0}
 </style>
 </head>
 <body>
@@ -247,7 +249,7 @@ body.proj .rtx{font-size:22px}body.proj .rrow.ans{grid-template-columns:220px 1f
 const MODE = /[?&]admin=1/.test(location.search) ? 'admin' : 'student';
 const Q = {"r2":{"title":"第2回　広域交流型オンライン学習の授業見学・振り返り","lead":"授業見学を通して、気づいたことや考えたことを書いてください。","intro":"本日は、ICTを活用して複数の学校や地域をつなぎ、子どもたちが共に学ぶ授業を見学します。\n授業を見学する際には、ICTの使い方だけでなく、子どもたちの学びの様子や教師の働きかけ、異なる学校や地域をつないで学ぶことの意味にも注目してみてください。","viewpoints":[["子どもの学び","子どもたちはどのような学習経験をしているか。"],["学校や地域を越えて学ぶことの意義","異なる学校や地域の子どもたちが共に学ぶことには、どのような魅力や可能性、難しさがあるか。"],["教師の役割・力量","このような授業を成立させるために、どのような工夫や力量が求められるか。"],["これからの学校教育","ICTを活用したこのような取り組みは、今後の日本の学校教育にとってどのような意味を持つか。"]],"parts":[{"key":"a","label":"1","short":"1. 気づいたこと・考えたこと","required":true,"text":"授業見学を通して気づいたこと・考えたこと（必須）","help":"授業見学を通して、気づいたことや考えたことを自由に記述してください。\n下記の視点を参考にしながら、できるだけ具体的な授業場面や子ども・教師の姿と関連づけて記述してください。すべての視点について記述する必要はありません。また、これら以外の視点からの記述も歓迎します。\n・子どもの学び：子どもたちはどのような学習経験をしているか。\n・学校や地域を越えて学ぶことの意義：異なる学校や地域の子どもたちが共に学ぶことには、どのような魅力や可能性、難しさがあるか。\n・教師の役割・力量：このような授業を成立させるために、どのような工夫や力量が求められるか。\n・これからの学校教育：ICTを活用したこのような取り組みは、今後の日本の学校教育にとってどのような意味を持つか。"},{"key":"b","label":"2","short":"2. 子どもたち・先生方へのメッセージ","required":false,"ai":false,"feat":false,"text":"授業に参加した子どもたちや先生方へのメッセージ（任意）","help":"授業に参加した子どもたちや先生方に伝えたい感想やメッセージがあれば、記述してください。\n記述いただいた内容は、授業関係者に共有する場合があります。"},{"key":"c","label":"3","short":"3. 川本先生への質問","required":false,"feat":false,"text":"広域交流型オンライン学習について質問したいこと（任意）","help":"来週は、この取り組みに携わっている広島大学の川本先生をゲスト講師としてお招きします。\n今回の授業を見て疑問に思ったことや、この取り組みについてさらに知りたいこと、川本先生に聞いてみたいことがあれば、記述してください。なお、時間の都合上、すべての質問に回答できるとは限りません。"}]}};
 const APP_TITLE = 'みんなの意見AI';
-const SESSIONS = [{"q": "r2", "title": "第2回　広域交流型オンライン学習の授業見学・振り返り", "url": "https://jusdecerise.github.io/minna-iken-ai/", "parts": [{"key": "a", "label": "1", "text": "授業見学を通して気づいたこと・考えたこと（必須）"}, {"key": "b", "label": "2", "text": "授業に参加した子どもたちや先生方へのメッセージ（任意）"}, {"key": "c", "label": "3", "text": "広域交流型オンライン学習について質問したいこと（任意）"}]}, {"q": "r3", "title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "url": "https://jusdecerise.github.io/minna-iken-ai/report/", "parts": [{"key": "a", "label": "1", "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）"}, {"key": "b", "label": "2", "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）"}, {"key": "c", "label": "3", "text": "今日の授業の感想や、登壇者への質問（任意）"}]}];
+const SESSIONS = [{"q": "r2", "title": "第2回　広域交流型オンライン学習の授業見学・振り返り", "url": "https://jusdecerise.github.io/minna-iken-ai/", "parts": [{"key": "a", "label": "1", "text": "授業見学を通して気づいたこと・考えたこと（必須）"}, {"key": "b", "label": "2", "text": "授業に参加した子どもたちや先生方へのメッセージ（任意）"}, {"key": "c", "label": "3", "text": "広域交流型オンライン学習について質問したいこと（任意）"}]}, {"q": "r3", "title": "第3回　ゲスト講義レポート：DCC（広域交流型オンライン学習）", "url": "https://jusdecerise.github.io/minna-iken-ai/report/", "parts": [{"key": "a", "label": "1", "text": "DCCは「誰」にとって必要か、それはなぜか？（必須）"}, {"key": "b", "label": "2", "text": "DCCは学校や教師の役割をどのように変容させうるか？（必須）"}, {"key": "c", "label": "3", "text": "今日の授業の感想や、登壇者への質問（任意）"}]}, {"q": "r4", "title": "第4回　個別最適な学びの実現に向けて：自由進度学習", "url": "https://jusdecerise.github.io/minna-iken-ai/r4/", "parts": [{"key": "a", "label": "1", "text": "なぜ、自由進度学習が普及しつつあると思うか？（必須）"}, {"key": "b", "label": "2", "text": "自由進度学習に対して、「受験が控えている高校では合わない」という印象を持つ人もいますが、本当に高校では合わないのでしょうか？どんな場面や状況なら、活用可能性があるでしょうか？（必須）"}, {"key": "c", "label": "3", "text": "班での話し合いを踏まえて、加筆してください"}]}];
 const API_URL = "https://script.google.com/macros/s/AKfycbzsJutOhCxwJOFcD5yx67WAsxqfrIF73DTg1N8Yax8dOs-OfSnI5SJ9uEpP_7G1U7hp/exec";
 const QKEYS = Object.keys(Q);
 const NO_PEEK = QKEYS.some(q=>Q[q].noPeek);
@@ -277,7 +279,7 @@ function ls(k,v){ k=LS+k; try{ if(v===undefined) return localStorage.getItem(k);
 function errMsg(e){ return String(e && e.message || e).replace(/^Error:\s*/,'').replace(/^Exception:\s*/,''); }
 
 // ---------- ステップ表示 ----------
-function steps(){ const a=[]; QKEYS.forEach((q,i)=>{ const pre = QKEYS.length>1 ? Q[q].title+'：' : ''; if (Q[q].intro) a.push([q+'intro', pre+'見学の視点']); a.push([q+'form', pre+(Q[q].long?'レポートを書く':'振り返りを書く')]); a.push([q+'res', pre+'みんなの結果']); }); return a; }
+function steps(){ const a=[]; QKEYS.forEach((q,i)=>{ const pre = QKEYS.length>1 ? Q[q].title+'：' : ''; if (Q[q].intro) a.push([q+'intro', pre+'見学の視点']); a.push([q+'form', pre+(Q[q].stepLabel||(Q[q].long?'レポートを書く':'振り返りを書く'))]); a.push([q+'res', pre+'みんなの結果']); }); return a; }
 function reachable(st){
   const q = st.slice(0,2), i = QKEYS.indexOf(q);
   const prevDone = i===0 || !!S.mine[QKEYS[i-1]];
@@ -301,8 +303,11 @@ function curPart(){ if(!S.res) return null; return S.res.parts.find(p=>p.key===S
 function resultsShell(q, opts){
   const qq = Q[q];
   let links = [`<button class="lnk" id="showQ">問いを見る</button>`];
-  if (opts.student && !S.guest) links.push(S.mine[q] ? (pastDL(q) ? '' : `<button class="lnk" id="editMine">自分の回答を修正</button>`) : `<button class="lnk strong" id="writeMine">${pastDL(q)?'遅延提出する':'自分の回答を書く'}</button>`);
+  const lp = qq.parts.find(p=>p.later), mineQ = S.mine[q];
+  const needLater = lp && mineQ && !((mineQ.parts||[]).find(x=>x.key===lp.key)||{}).text;
+  if (opts.student && !S.guest) links.push(mineQ ? (pastDL(q) ? '' : (needLater ? '' : `<button class="lnk" id="editMine">${lp?'自分の回答を修正・加筆':'自分の回答を修正'}</button>`)) : `<button class="lnk strong" id="writeMine">${pastDL(q)?'遅延提出する':'自分の回答を書く'}</button>`);
   let h = `<div class="qline2"><h2>${esc(qq.title)}</h2><div class="qlinks">${links.filter(Boolean).join('<span class="sep">・</span>')}</div></div>
+    ${opts.student && !S.guest && needLater && !pastDL(q) ? `<div class="laterbar"><div><b>${esc(lp.laterTitle||'話し合いのあとで、加筆してください')}</b><br><span>${esc(lp.laterNote||'')}</span></div><button class="btn" id="editMine">${esc(lp.laterBtn||'話し合いを踏まえて加筆する')}</button></div>` : ''}
     <div class="qbox" id="qbox" hidden><p>${esc(qq.lead)}</p>${qq.parts.map(p=>`<p><b>${esc(p.label)}.</b> ${esc(p.text)}</p>`).join('')}</div>`;
   if (qq.parts.length>1) h += `<div class="seg" id="seg">${qq.parts.map(p=>`<button data-part="${p.key}" class="${p.key===S.part?'on':''}">${esc(p.short||p.label)}</button>`).join('')}</div>`;
   h += `<div class="dash" id="dash"><div class="panel"><p class="hint">読み込み中…</p></div><div class="panel"></div></div>
@@ -697,13 +702,16 @@ function renderForm(q){
   const dl = qq.deadline ? (late ? `<div class="dlbox late"><b>遅延提出</b>：提出締切（${esc(qq.deadlineText||'')}）を過ぎているため、<b>減点の対象</b>になります。提出後は修正できません。</div>`
     : `<div class="dlbox">提出締切：<b>${esc(qq.deadlineText||'')}</b>　締切までは何度でも修正できます。締切を過ぎると修正できなくなります。</div>`) : '';
   let h = whoBox('form') + `<div class="card ${qq.long?'longform':''}" style="max-width:860px;margin:0 auto"><h2>${esc(qq.title)}</h2>${dl}<p class="lead">${esc(qq.lead)}</p><form data-q="${q}" onsubmit="return false">`;
+  const laterOn = !!old;
+  if (laterOn && qq.parts.some(p=>p.later)) h += `<div class="dlbox">${esc(qq.parts.find(p=>p.later).laterNote||'')}</div>`;
   qq.parts.forEach(p=>{
+    if (p.later && !laterOn) return;
     const draft = ls('draft_'+S.sid+'_'+q+p.key);
     const val = draft!=null ? draft : (old ? (old.parts.find(x=>x.key===p.key)||{}).text||'' : '');
-    h += `<div class="formq">${p.label?`<span class="lb">${esc(p.label)}.</span>`:''}${esc(p.text)}</div>
+    h += `${p.later?'<div class="laterform">':''}<div class="formq">${p.label?`<span class="lb">${esc(p.label)}.</span>`:''}${esc(p.text)}</div>
       ${p.help?`<p class="hint" style="white-space:pre-wrap;margin:4px 2px 8px">${esc(p.help)}</p>`:''}
-      <textarea id="t_${p.key}" data-k="${p.key}" placeholder="${p.required===false?'（任意）':'ここに書いてください'}">${esc(val)}</textarea>
-      <div class="cnt"><span id="c_${p.key}">${val.length}</span> 字</div>`;
+      <textarea id="t_${p.key}" data-k="${p.key}" placeholder="${p.later?'ここに書き足してください':(p.required===false?'（任意）':'ここに書いてください')}">${esc(val)}</textarea>
+      <div class="cnt"><span id="c_${p.key}">${val.length}</span> 字</div>${p.later?'</div>':''}`;
   });
   if (qq.coop){
     const cv = ls('draft_'+S.sid+'_'+q+'coop') || (old && old.coop==='はい' ? 'yes' : old && old.coop==='いいえ' ? 'no' : '');
@@ -715,12 +723,13 @@ function renderForm(q){
       <div id="emailRow" style="${cv==='yes'?'':'display:none'}"><label class="f" for="coopEmail">連絡先のメールアドレス</label>
       <input type="email" id="coopEmail" value="${esc(ev)}" placeholder="例：xxxx@akane.waseda.jp" autocomplete="email"></div>`;
   }
-  h += `<p class="hint">送信すると、みんなの意見とAIによる分析が見られます。${past?'':'締切までは、送信後も修正できます。'}${qq.parts.some(p=>p.ai===false)?'<br>2のメッセージは、授業関係者に共有する場合があります。':''}</p>
-    <div class="row" style="margin-top:10px"><button class="btn" id="send">${late?'遅延提出する':(old?'修正して送信':'送信してみんなの意見を見る')}</button>
+  h += `<p class="hint">送信すると、みんなの意見とAIによる分析が見られます。${past?'':(qq.deadline?'締切までは、送信後も修正できます。':'送信後も修正・加筆できます。')}${qq.parts.some(p=>p.ai===false)?'<br>2のメッセージは、授業関係者に共有する場合があります。':''}</p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="send">${late?'遅延提出する':(old?(qq.parts.some(p=>p.later)?'加筆・修正して送信':'修正して送信'):'送信してみんなの意見を見る')}</button>
     ${qq.noPeek?'':'<button class="btn ghost" id="peek" type="button">回答せずに、みんなの回答を見る</button>'}
     ${qq.intro?'<button class="btn ghost" id="backIntro" type="button">見学の視点にもどる</button>':''}
     ${old?'<button class="btn ghost" id="cancel" type="button">修正をやめる</button>':''}</div><div class="err" id="err"></div><p class="hint" id="draftStat" style="margin-top:6px"></p></form></div>`;
   $('view').innerHTML = h;
+  { const lt = qq.parts.find(p=>p.later); if (lt && laterOn && $('t_'+lt.key) && !$('t_'+lt.key).value){ setTimeout(()=>{ $('t_'+lt.key).scrollIntoView({block:'center'}); $('t_'+lt.key).focus(); }, 50); } }
   // 書いている途中の内容を、少し時間をおいてサーバーにも下書き保存する
   let dTimer=null, dLast='';
   const draftNow=()=>{ clearTimeout(dTimer); dTimer=null;
